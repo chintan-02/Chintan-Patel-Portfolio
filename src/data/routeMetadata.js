@@ -7,7 +7,7 @@ const PERSON_ID = `${BASE_URL}/#person`;
 const WEBSITE_ID = `${BASE_URL}/#website`;
 
 const DEFAULT_IMAGE = {
-  path: '/portfolio-practical-ai.jpg',
+  path: '/portfolio-practical-ai-v2.jpg',
   width: 1200,
   height: 630
 };
@@ -26,7 +26,7 @@ const CASE_STUDY_IMAGES = {
 };
 
 const HOME_DESCRIPTION =
-  "Chintan Patel's Applied AI Engineering portfolio: RegImpact AI with verified Azure staging delivery, evaluated healthcare ML, evidence-gated RAG, agentic workflows, and full-stack AI systems.";
+  "Explore my AI projects for regulatory review, clinical intake, policy search, and product discovery. Built with Python, FastAPI, and React.";
 const PROJECTS_DESCRIPTION =
   'Applied AI systems spanning ML, RAG, agentic workflows, full-stack product engineering, cloud delivery, evaluation, and operational reliability.';
 const CASE_STUDIES_DESCRIPTION =
