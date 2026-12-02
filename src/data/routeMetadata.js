@@ -7,7 +7,7 @@ const PERSON_ID = `${BASE_URL}/#person`;
 const WEBSITE_ID = `${BASE_URL}/#website`;
 
 const DEFAULT_IMAGE = {
-  path: '/og-image.jpg',
+  path: '/portfolio-practical-ai.jpg',
   width: 1200,
   height: 630
 };

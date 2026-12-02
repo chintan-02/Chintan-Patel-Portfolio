@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && npm run generate:meta && npm run validate:meta && npm run prerender",
+    "build": "python3 scripts/render-share-card.py && vite build && npm run generate:meta && npm run validate:meta && npm run prerender",
     "generate:meta": "node scripts/generate-case-study-html.mjs",
     "validate:meta": "node scripts/validate-case-study-html.mjs",
     "preview": "vite preview",
