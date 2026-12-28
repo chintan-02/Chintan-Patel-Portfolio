@@ -29,11 +29,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install and verify artwork dependencies
+        run: |
+          python3 -m pip install -r requirements.txt
+          python3 -c "import sys, PIL; assert sys.version_info[:2] == (3, 12); assert PIL.__version__ == '11.3.0'"
+
       - name: Lint
         run: npm run lint
 
       - name: Build
         run: npm run build
+
+      - name: Test final metadata checks
+        run: npm run test:meta
 
       - name: Check whitespace
         run: git diff --check

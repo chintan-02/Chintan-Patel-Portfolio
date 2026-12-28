@@ -1,8 +1,11 @@
 """Render the default social preview from the portfolio's homepage artwork."""
 from pathlib import Path
+import sys
 
+import PIL
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+print(f"Share artwork: {sys.executable} (Python {sys.version.split()[0]}, Pillow {PIL.__version__})")
 root = Path(__file__).resolve().parents[1]
 card = Image.new("RGB", (1200, 630), "#f5f3ee")
 art = Image.open(root / "public/images/hero-leap.webp").convert("RGBA")
@@ -31,4 +34,4 @@ label((54, 276), "to practical AI.", 75, "DejaVuSerif.ttf", "#20262a")
 label((60, 528), "chintanpatel.dev", 30, "DejaVuSans.ttf", "#20262a")
 # Keep the original public image link working for previously shared messages.
 for filename in ("portfolio-practical-ai-v2.jpg", "portfolio-practical-ai.jpg"):
-    card.save(root / "public" / filename, quality=89, optimize=True)
+    card.save(root / "dist" / filename, quality=89, optimize=True)

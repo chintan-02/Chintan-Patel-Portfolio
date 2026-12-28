@@ -1,5 +1,14 @@
+import { projects } from '../src/data/projects.js';
+import { writingItems } from '../src/data/writing.js';
+
 export const SITE_URL = 'https://chintanpatel.dev';
-export const HOMEPAGE_CANONICAL = `${SITE_URL}/`;
+
+// The standalone /profile/ page is copied verbatim by Vite.
+export const PRERENDER_ROUTES = [
+  '/', '/projects', '/engineering', '/writing', '/about', '/contact', '/privacy',
+  ...projects.filter(project => project.caseStudyUrl).map(project => project.caseStudyUrl),
+  ...writingItems.map(item => item.route)
+];
 
 export const CASE_STUDY_ROUTES = [
   {

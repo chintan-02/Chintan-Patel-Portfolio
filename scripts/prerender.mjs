@@ -3,14 +3,9 @@ import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
-import { projects } from '../src/data/projects.js';
-import { writingItems } from '../src/data/writing.js';
 import { metadataForPath } from '../src/data/routeMetadata.js';
-import { CASE_STUDY_ROUTES } from './case-study-metadata.mjs';
+import { CASE_STUDY_ROUTES, PRERENDER_ROUTES as routes } from './case-study-metadata.mjs';
 
-const routes = ['/', '/projects', '/engineering', '/writing', '/about', '/contact', '/privacy',
-  ...projects.filter(p => p.caseStudyUrl).map(p => p.caseStudyUrl),
-  ...writingItems.map(item => item.route)];
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const shell = await readFile('dist/index.html', 'utf8');
 const serverDirectory = resolve('dist/.prerender');

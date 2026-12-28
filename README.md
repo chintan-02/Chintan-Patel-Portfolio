@@ -78,8 +78,8 @@ The site is deployed through Netlify as a client-side React application.
 
 - Production deployment uses Netlify, with private Netlify Web Analytics based
   on aggregate CDN request logs; no client-side analytics library is added.
-- Production builds generate targeted static HTML entry files for the three
-  flagship case-study routes so their metadata is visible before React runs.
+- Production builds prerender the React pages so readers and crawlers can
+  access content and metadata before React runs.
 - Netlify supplies production security headers and a report-only CSP while
   browser compatibility is validated before enforcement.
 - `/privacy` explains analytics, external links, email, and public downloads.
@@ -87,26 +87,23 @@ The site is deployed through Netlify as a client-side React application.
   provides safe reload and homepage recovery actions.
 - GitHub Actions runs install, lint, build, and whitespace checks. Dependabot
   checks npm and GitHub Actions dependencies weekly without automatic merging.
-- Run the complete local validation with `npm run check`.
+- Run the local checks with the pinned Python environment shown below.
 
-### Crawler-visible case-study metadata
+### Crawler-visible metadata
 
-After Vite creates `dist/index.html`, the production build copies its exact
-application shell and replaces only crawler metadata for:
+The production build generates six intermediate Vite shells for Engineering
+and the five case studies. `npm run validate:meta:shell` checks them before
+prerendering replaces their bodies. The build then runs `npm run validate:meta`
+against the final React pages, sitemap and independent static profile.
+React updates metadata separately during browser navigation.
 
-- `dist/case-studies/triageai/index.html`
-- `dist/case-studies/policygpt-enterprise/index.html`
-- `dist/case-studies/resumeiq/index.html`
-
-This is targeted static HTML generation for crawler-visible metadata. It is not
-server-side rendering or whole-site prerendering. React's route metadata remains
-active for client-side navigation.
-
-Build and validate locally:
+To run lint, the production build and the metadata regression tests locally,
+install the Node dependencies first, then use the pinned Python environment.
 
 ```bash
-npm run build
+uv run --python 3.12 --with-requirements requirements.txt npm run check
 npm run validate:meta
+npm run test:meta
 ```
 
 After deployment, inspect the metadata returned without browser JavaScript:
@@ -572,8 +569,9 @@ Chintan-Patel-Portfolio/
 
 ### Requirements
 
-- Node.js 18 or newer
+- Node.js 24
 - npm
+- uv for running the build with Python 3.12 and the Pillow pin in `requirements.txt`
 
 ### Clone the repository
 
@@ -585,7 +583,7 @@ cd Chintan-Patel-Portfolio
 ### Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Start the development server
@@ -609,8 +607,13 @@ npm run lint
 ### Create a production build
 
 ```bash
-npm run build
+uv run --python 3.12 --with-requirements requirements.txt npm run build
 ```
+
+The renderer logs its Python executable and Python and Pillow versions.
+It writes both social JPEGs into `dist/` after Vite copies public files.
+The source artwork stays in `public/`. The existing fallback font is used
+when the requested DejaVu fonts are unavailable, so lettering may vary by host.
 
 ### Preview the production build
 

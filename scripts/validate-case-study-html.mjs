@@ -1,12 +1,19 @@
-import { access, readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { metadataForPath } from '../src/data/routeMetadata.js';
 import {
   CASE_STUDY_ROUTES,
-  HOMEPAGE_CANONICAL,
+  PRERENDER_ROUTES,
+  SITE_URL,
   REQUIRED_META_FIELDS
 } from './case-study-metadata.mjs';
 
 const SOURCE_HTML = 'dist/index.html';
-const errors = [];
+const FINAL_FIELDS = [
+  ...REQUIRED_META_FIELDS,
+  { kind: 'meta-property', key: 'og:site_name', expected: () => 'Chintan Patel Portfolio' },
+  { kind: 'meta-property', key: 'og:locale', expected: () => 'en_CA' }
+];
 
 function decodeHtml(value) {
   return value
@@ -72,85 +79,102 @@ function stripCrawlerMetadata(html) {
     .trim();
 }
 
-function isAbsoluteHttpUrl(value) {
+function validateHead(html, expected, fields) {
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+  assert(head, 'missing head');
+  const markup = head.replace(/<!--[\s\S]*?-->/g, '');
+  for (const field of fields) {
+    const values = valuesForField(markup, field);
+    const value = field.expected(expected);
+    assert.equal(values.length, 1, `expected exactly one ${field.key}, found ${values.length}`);
+    assert(values[0]?.trim() && value != null && values[0] === String(value),
+      `incorrect ${field.key}: expected "${value}", found "${values[0]}"`);
+  }
+  assert.equal(expected.canonical, SITE_URL + expected.route, 'incorrect canonical for route');
+  assert(/^https?:$/.test(new URL(expected.image).protocol), 'social image must be an absolute HTTP(S) URL');
+  return markup;
+}
+
+// Validate only the final static contract. The six build-time overrides are
+// intentional inputs here, even where client-side metadata still differs.
+export function validateFinalPage(route, html) {
+  const runtime = metadataForPath(route);
+  const expected = {
+    route,
+    robots: 'index, follow',
+    ogType: 'website',
+    imageType: 'image/jpeg',
+    imageAlt: runtime.title,
+    twitterCard: 'summary_large_image',
+    ...runtime,
+    ...CASE_STUDY_ROUTES.find(item => item.route === route)
+  };
+  const head = validateHead(html, expected, FINAL_FIELDS);
+  const records = [...head.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => parseAttributes(match[1]).type === 'application/ld+json')
+    .map(match => {
+      assert.equal(parseAttributes(match[1])['data-page-meta-json-ld'], 'true', 'missing JSON-LD marker');
+      try {
+        return JSON.parse(match[2]);
+      } catch {
+        throw new Error('malformed JSON-LD');
+      }
+    });
+  let types = [];
+  if (route === '/') types = ['ProfilePage', 'Person', 'WebSite'];
+  if (route.startsWith('/case-studies/')) types = ['CreativeWork', 'BreadcrumbList'];
+  if (route.startsWith('/writing/')) types = ['TechArticle', 'BreadcrumbList'];
+  assert.deepEqual(records.map(record => record?.['@type']), types, 'missing or incorrect JSON-LD types');
+  assert.deepEqual(records, runtime.structuredData, 'incorrect JSON-LD content');
+
+  const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+  assert(body?.includes(`<div id="root" data-prerendered="${route}">`), 'wrong prerendered route');
+  assert(!/<!--\$[!?]-->|<script\b/i.test(body), 'unresolved rendering boundary or streaming script');
+  const content = body.replace(/<!--[\s\S]*?-->/g, '');
+  const headings = [...content.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+  assert.equal(headings.length, 1, 'expected one primary heading');
+  assert(headings[0][1].replace(/<[^>]+>/g, '').trim(), 'empty primary heading');
+}
+
+async function validateBuild(shellOnly) {
+  const errors = [];
+  const shell = shellOnly ? stripCrawlerMetadata(await readFile(SOURCE_HTML, 'utf8')) : null;
+  const routes = shellOnly ? CASE_STUDY_ROUTES : PRERENDER_ROUTES.map(route => ({
+    route, output: route === '/' ? SOURCE_HTML : `dist${route}/index.html`
+  }));
+  for (const item of routes) {
+    try {
+      const html = await readFile(item.output, 'utf8');
+      if (shellOnly) {
+        validateHead(html, item, REQUIRED_META_FIELDS);
+        assert.equal(stripCrawlerMetadata(html), shell, 'Vite application shell differs from home');
+      } else {
+        validateFinalPage(item.route, html);
+      }
+    } catch (error) {
+      errors.push(`${item.output}: ${error.message}`);
+    }
+  }
+
+  if (!shellOnly) {
+    const profile = await readFile('dist/profile/index.html', 'utf8');
+    assert.equal(profile, await readFile('public/profile/index.html', 'utf8'), 'static profile changed during build');
+    const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+    const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => decodeHtml(match[1]));
+    assert.deepEqual(locations.sort(), PRERENDER_ROUTES.map(route => SITE_URL + route).sort(),
+      'sitemap differs from expected routes');
+  }
+  if (errors.length) throw new Error(errors.join('\n'));
+  console.log(shellOnly
+    ? `Verified ${routes.length} intermediate Vite shells`
+    : `Verified ${routes.length} final prerendered pages, sitemap and static /profile/`);
+}
+
+if (import.meta.filename === process.argv[1]) {
   try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
-  } catch {
-    return false;
+    await validateBuild(process.argv.includes('--shell'));
+  } catch (error) {
+    console.error('Metadata validation failed:', error.message);
+    process.exitCode = 1;
   }
-}
-
-let sourceHtml;
-
-try {
-  sourceHtml = await readFile(SOURCE_HTML, 'utf8');
-} catch (error) {
-  console.error(`Metadata validation failed: cannot read ${SOURCE_HTML}`);
-  console.error(error.message);
-  process.exit(1);
-}
-
-const expectedShell = stripCrawlerMetadata(sourceHtml);
-
-for (const route of CASE_STUDY_ROUTES) {
-  try {
-    await access(route.output);
-  } catch {
-    errors.push(`${route.output}: generated file is missing`);
-    continue;
-  }
-
-  const html = await readFile(route.output, 'utf8');
-
-  for (const field of REQUIRED_META_FIELDS) {
-    const values = valuesForField(html, field);
-    const expected = field.expected(route);
-
-    if (values.length !== 1) {
-      errors.push(
-        `${route.output}: expected exactly one ${field.key}, found ${values.length}`
-      );
-      continue;
-    }
-
-    if (values[0] !== expected) {
-      errors.push(
-        `${route.output}: incorrect ${field.key}; expected "${expected}", found "${values[0]}"`
-      );
-    }
-  }
-
-  for (const field of ['og:image', 'twitter:image']) {
-    const definition = REQUIRED_META_FIELDS.find((item) => item.key === field);
-    const [value] = valuesForField(html, definition);
-    if (!value || !isAbsoluteHttpUrl(value)) {
-      errors.push(`${route.output}: ${field} must be an absolute HTTP(S) URL`);
-    }
-  }
-
-  const canonicalDefinition = REQUIRED_META_FIELDS.find(
-    (field) => field.kind === 'canonical'
-  );
-  if (valuesForField(html, canonicalDefinition).includes(HOMEPAGE_CANONICAL)) {
-    errors.push(`${route.output}: still contains the homepage canonical URL`);
-  }
-
-  if (stripCrawlerMetadata(html) !== expectedShell) {
-    errors.push(
-      `${route.output}: Vite-generated application shell differs from ${SOURCE_HTML}`
-    );
-  }
-}
-
-if (errors.length > 0) {
-  console.error('Case-study metadata validation failed:');
-  errors.forEach((error) => console.error(`- ${error}`));
-  process.exit(1);
-}
-
-for (const route of CASE_STUDY_ROUTES) {
-  console.log(
-    `Verified ${route.route}: title, canonical, Open Graph, Twitter, robots, and Vite shell`
-  );
 }

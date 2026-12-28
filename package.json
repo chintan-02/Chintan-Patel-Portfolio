@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "python3 scripts/render-share-card.py && vite build && npm run generate:meta && npm run validate:meta && npm run prerender",
+    "build": "vite build && python3 scripts/render-share-card.py && npm run generate:meta && npm run validate:meta:shell && npm run prerender && npm run validate:meta",
     "generate:meta": "node scripts/generate-case-study-html.mjs",
+    "validate:meta:shell": "node scripts/validate-case-study-html.mjs --shell",
     "validate:meta": "node scripts/validate-case-study-html.mjs",
+    "test:meta": "node --test scripts/validate-case-study-html.test.mjs",
     "preview": "vite preview",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "check": "npm run lint && npm run build",
