@@ -1,13 +1,6 @@
 import { BarChart3, ExternalLink, Mail, ShieldCheck } from 'lucide-react';
 import { siteMeta } from '../data/siteMeta.js';
 
-const analyticsDetails = [
-  'Pageviews and approximate visitor counts',
-  'Frequently visited pages and general traffic sources',
-  'Approximate geographic regions',
-  'Requests for missing resources'
-];
-
 export function Privacy() {
   return (
     <section className="px-6 py-16 sm:px-6 lg:px-8">
@@ -17,11 +10,11 @@ export function Privacy() {
             Privacy
           </p>
           <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,4.5rem)] font-semibold leading-[1.03] tracking-[-0.045em] text-ink">
-            A public portfolio with private, aggregate analytics.
+            Privacy on this portfolio.
           </h1>
           <p className="mt-6 text-lg leading-8 text-ink-muted">
-            This is Chintan Patel&apos;s public professional website. It does not require a login or
-            user account, does not contain advertising, and does not sell visitor data.
+            You can read my work without an account. This site has no advertising, tracking pixels
+            or client-side analytics scripts. Here’s what happens when you visit or share a page.
           </p>
         </div>
 
@@ -30,23 +23,20 @@ export function Privacy() {
             <div className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-[rgb(var(--accent-rgb)/0.08)] text-accent">
               <BarChart3 className="h-5 w-5" />
             </div>
-            <h2 className="mt-5 font-display text-xl font-semibold text-ink">Netlify Web Analytics</h2>
+            <h2 className="mt-5 font-display text-xl font-semibold text-ink">Hosting and preferences</h2>
             <p className="mt-3 text-sm leading-7 text-ink-muted">
-              The site uses Netlify Web Analytics for anonymous, aggregate site metrics. It is
-              based on Netlify&apos;s CDN request logs and does not require an analytics cookie or a
-              client-side analytics script.
+              Netlify hosts the site and processes requests, including your IP address and the
+              requested URL. Netlify Web Analytics can use request logs to report aggregate visits
+              and traffic sources when enabled.
             </p>
-            <ul className="mt-4 space-y-2 text-sm leading-6 text-ink-muted">
-              {analyticsDetails.map((detail) => (
-                <li key={detail} className="flex gap-2">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                  <span>{detail}</span>
-                </li>
-              ))}
-            </ul>
             <p className="mt-4 text-sm leading-7 text-ink-muted">
-              Analytics numbers are visible privately to the site owner and are not displayed
-              publicly.
+              The portfolio saves your theme in browser local storage. You can clear it in your
+              browser’s site settings. The app does not set analytics cookies.
+            </p>
+            <p className="mt-4 text-sm leading-7 text-ink-muted">
+              Explore by Role puts the selected role and skill in the URL. Anyone you share the
+              link with can see them. The copy button writes the link to your clipboard when
+              you select it and your browser allows it.
             </p>
           </section>
 
@@ -56,12 +46,17 @@ export function Privacy() {
             </div>
             <h2 className="mt-5 font-display text-xl font-semibold text-ink">External services</h2>
             <p className="mt-3 text-sm leading-7 text-ink-muted">
-              Links to GitHub, LinkedIn, Azure, and other project services are governed by those
-              services&apos; own privacy practices. Following an external link leaves this portfolio.
+              The main site requests typefaces from Google Fonts when pages load. Your browser
+              sends Google your IP address and request details even if you never follow a link.
             </p>
             <p className="mt-4 text-sm leading-7 text-ink-muted">
-              The downloadable Resume is a static public document. Email links open the
-              visitor&apos;s email client; messages visitors choose to send are handled through email.
+              GitHub, LinkedIn and external project demos have their own privacy practices.
+              Use synthetic examples in demos and keep sensitive information out of them.
+            </p>
+            <p className="mt-4 text-sm leading-7 text-ink-muted">
+              My downloadable Resume is a public PDF with professional and contact details.
+              Email links open your email app. If you send a message, your address and message
+              are handled through our email providers.
             </p>
           </section>
         </div>
@@ -74,8 +69,7 @@ export function Privacy() {
             <div>
               <h2 className="font-display text-xl font-semibold text-ink">Privacy questions</h2>
               <p className="mt-2 max-w-2xl text-sm leading-7 text-ink-muted">
-                For a privacy-related question about this portfolio, contact Chintan Patel at the
-                verified portfolio email address.
+                Contact me with questions about this website or information you’ve shared with me.
               </p>
               <a
                 href={`mailto:${siteMeta.email}`}

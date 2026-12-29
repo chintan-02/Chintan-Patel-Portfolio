@@ -13,7 +13,7 @@ export function Footer() {
           <p className="mt-1 text-sm text-ink-faint">{siteMeta.headline}</p>
           <Link
             to="/privacy"
-            className="mt-3 inline-flex text-xs font-semibold text-ink-faint transition-colors hover:text-accent"
+            className="mt-2 -mb-1 inline-flex py-1 text-xs font-semibold text-ink-faint transition-colors hover:text-accent"
           >
             Privacy
           </Link>

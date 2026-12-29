@@ -5,6 +5,7 @@ import { writingItems } from './writing.js';
 const BASE_URL = siteMeta.portfolio.replace(/\/$/, '');
 const PERSON_ID = `${BASE_URL}/#person`;
 const WEBSITE_ID = `${BASE_URL}/#website`;
+const CARD_ALT = 'Chintan Patel, Applied AI Engineer. From possibility to practical AI.';
 
 const DEFAULT_IMAGE = {
   path: '/portfolio-practical-ai-v2.jpg',
@@ -15,17 +16,17 @@ const DEFAULT_IMAGE = {
 const HOME_DESCRIPTION =
   "Chintan Patel is a software developer in Edmonton, Alberta. Explore Python and FastAPI projects in document retrieval, machine learning and human review.";
 const PROJECTS_DESCRIPTION =
-  'Applied AI systems spanning ML, RAG, agentic workflows, full-stack product engineering, cloud delivery, evaluation, and operational reliability.';
+  'Explore Chintan Patel’s Python and FastAPI projects, from machine learning and retrieval with citations to agent tools. See evaluation results and limitations.';
 const CASE_STUDIES_DESCRIPTION =
   'Full system breakdowns covering problem framing, data pipelines, model decisions, evaluation, deployment architecture, limitations, and next engineering steps.';
 const WRITING_DESCRIPTION =
-  'Technical notes explaining ML concepts, project decisions, model evaluation, responsible AI, and production concerns.';
+  'Read Chintan Patel’s technical notes on agent authorization, machine learning evaluation, retrieval with citations and cloud deployment.';
 const ABOUT_DESCRIPTION =
   'Meet Chintan Patel, a software developer in Edmonton. Read about his web development experience, AI studies at SAIT and work on a team capstone.';
 const CONTACT_DESCRIPTION =
   'Contact Chintan Patel in Edmonton about applied AI, Python backend, full-stack AI and software development roles across Canada.';
 const PRIVACY_DESCRIPTION =
-  'How the Chintan Patel portfolio uses private, aggregate Netlify Web Analytics and handles external links, email, and public downloads.';
+  'How this portfolio handles hosting requests, theme preferences, shareable links, Google Fonts, email and the public Resume.';
 const NOT_FOUND_DESCRIPTION =
   'The requested portfolio page could not be found. Use the site navigation to return to available projects, case studies, and technical writing.';
 
@@ -108,7 +109,7 @@ function caseStudyMetadata(project) {
 
   return {
     title,
-    imageAlt,
+    imageAlt: imageAlt ?? CARD_ALT,
     imageType: type ?? 'image/jpeg',
     description,
     canonical,
@@ -126,7 +127,7 @@ function caseStudyMetadata(project) {
       },
       breadcrumb([
         { name: 'Home', path: '/' },
-        { name: 'Case Studies', path: '/case-studies' },
+        { name: 'Work', path: '/projects' },
         { name: project.title, path: canonicalPath }
       ])
     ]
@@ -190,7 +191,6 @@ function resolvePage(pathname) {
     },
     '/engineering': {
       title: 'Engineering Decisions | Chintan Patel',
-      imageAlt: 'Chintan Patel — applied AI engineering and full-stack AI systems',
       description: 'Documented AI-assisted engineering: RegImpact code-review decisions and a TriageAI smoke test that exposed an incomplete authentication recommendation.'
     },
     '/writing': {
@@ -244,7 +244,7 @@ export function metadataForPath(pathname) {
     robots: 'index, follow',
     ogType: 'website',
     imageType: 'image/jpeg',
-    imageAlt: page.title,
+    imageAlt: CARD_ALT,
     twitterCard: 'summary_large_image',
     ...page
   };

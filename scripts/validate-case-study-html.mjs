@@ -91,11 +91,35 @@ function validateHead(html, expected, fields) {
       `incorrect ${field.key}: expected "${value}", found "${values[0]}"`);
   }
   assert.equal(expected.canonical, SITE_URL + expected.route, 'incorrect canonical for route');
-  assert(/^https?:$/.test(new URL(expected.image).protocol), 'social image must be an absolute HTTP(S) URL');
+  assert.equal(new URL(expected.image).origin, SITE_URL, 'social image must use the production origin');
   return markup;
 }
 
+function validateDocument(html) {
+  assert.match(html, /<html\b[^>]*\blang="en"/i, 'missing page language');
+  for (const key of ['viewport', 'theme-color', 'author']) {
+    const tags = [...html.matchAll(/<meta\b[^>]*>/gi)]
+      .map(match => parseAttributes(match[0])).filter(tag => tag.name === key);
+    assert.equal(tags.length, 1, `expected exactly one ${key}`);
+    const content = tags[0].content;
+    if (key === 'viewport') assert.match(content, /^width=device-width,\s*initial-scale=1(?:\.0)?$/);
+    if (key === 'theme-color') assert.match(content, /^#[\da-f]{6}$/i);
+    if (key === 'author') assert.equal(content, 'Chintan Patel');
+  }
+}
+
+export function validateProfile(html) {
+  validateDocument(html);
+  const home = metadataForPath('/');
+  const route = '/profile/';
+  const title = 'Profile of ' + home.title;
+  const description = 'Meet Chintan Patel, an Edmonton-based developer building applied AI systems with Python and FastAPI.';
+  validateHead(html, { ...home, route, title, description, canonical: SITE_URL + route }, FINAL_FIELDS);
+  assert.equal(html.match(/<h1\b/gi)?.length, 1, 'expected one profile heading');
+}
+
 export function validateFinalPage(route, html) {
+  validateDocument(html);
   const runtime = metadataForPath(route);
   const expected = { route, ...runtime };
   assert.equal(runtime.robots, 'index, follow', 'public route must be indexable');
@@ -149,7 +173,11 @@ async function validateBuild(shellOnly) {
   if (!shellOnly) {
     const profile = await readFile('dist/profile/index.html', 'utf8');
     assert.equal(profile, await readFile('public/profile/index.html', 'utf8'), 'static profile changed during build');
+    validateProfile(profile);
     const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+    assert.equal(sitemap, await readFile('public/sitemap.xml', 'utf8'), 'refresh public/sitemap.xml from the generated sitemap');
+    const robots = await readFile('dist/robots.txt', 'utf8');
+    assert(robots.split(/\r?\n/).includes('Sitemap: ' + SITE_URL + '/sitemap.xml'), 'missing canonical sitemap in robots.txt');
     const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => decodeHtml(match[1]));
     assert.deepEqual(locations.sort(), PRERENDER_ROUTES.map(route => SITE_URL + route).sort(),
       'sitemap differs from expected routes');

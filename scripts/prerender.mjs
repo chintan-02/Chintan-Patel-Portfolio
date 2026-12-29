@@ -4,12 +4,16 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { projects } from '../src/data/projects.js';
+import { navLinks } from '../src/data/navLinks.js';
 import { metadataForPath, pageTags } from '../src/data/routeMetadata.js';
 import { PRERENDER_ROUTES as routes } from './case-study-metadata.mjs';
 import { validateSelectedWork } from './validate-content.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const shell = await readFile('dist/index.html', 'utf8');
+const staticNav = '<noscript><nav class="static-nav" aria-label="Site navigation">' +
+  navLinks.map(({ href, label }) => `<a href="${escape(href)}">${escape(label)}</a>`).join('') +
+  '</nav></noscript>';
 const serverDirectory = resolve('dist/.prerender');
 
 // Read Vite's client graph before the temporary server output replaces it.
@@ -44,8 +48,18 @@ try {
       tags.map(([attribute, key, value]) => `<meta ${attribute}="${key}" content="${escape(value)}" />`).join('\n') +
       metadata.structuredData.map(data => `<script type="application/ld+json" data-page-meta-json-ld="true">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`).join('\n') +
       (pageStyles.get(route) ?? []).map(name => `<link rel="stylesheet" href="/${name}" />`).join('\n') +
-      '<noscript><style>.prerender-reveal{opacity:1!important;transform:none!important}</style></noscript>';
+      `<noscript><style>
+        .prerender-reveal{opacity:1!important;transform:none!important}
+        .home-nav-controls,.static-nav{display:none!important}
+        @media(max-width:900px){
+          .static-nav{display:flex!important;justify-content:center;flex-wrap:wrap;padding:8px;gap:4px 16px}
+          .static-nav a{padding:8px 0;text-decoration:underline}
+          .home-scroll-header{position:static!important}
+          #main-content.pt-20{padding-top:0}
+        }
+      </style></noscript>`;
     page = page.replace('</head>', `${head}\n</head>`)
+      .replace('<body>', `<body>${staticNav}`)
       .replace('<div id="root"></div>', () => `<div id="root" data-prerendered="${escape(route)}">${html}</div>`);
     assert(page.includes(`data-prerendered="${route}"`), `${route}: root replacement failed`);
     assert.equal((page.match(/<link rel="canonical"/g) ?? []).length, 1, `${route}: duplicate canonicals`);

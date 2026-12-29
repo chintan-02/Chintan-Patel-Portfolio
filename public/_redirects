@@ -1,2 +1,3 @@
-/case-studies /projects 301
-/* /index.html 200
+# Every published route has a static document. Let missing paths use 404.html.
+/case-studies/policygpt /case-studies/policygpt-enterprise/ 301
+/case-studies /projects/ 301

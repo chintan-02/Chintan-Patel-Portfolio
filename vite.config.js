@@ -19,7 +19,27 @@ function tableLabels() {
 
 export default defineConfig({
   build: { manifest: '.prerender/client.json' },
+  server: {
+    fs: {
+      // Vite replaces this array and compiles it before configResolved.
+      // Keep its defaults alongside the private workspace directories.
+      deny: [
+        '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**',
+        '**/.agents/**', '**/.codex/**', '**/.aws/**'
+      ]
+    }
+  },
   plugins: [
+    {
+      name: 'local-portfolio-boundaries',
+      configureServer(server) {
+        // Vite's SPA fallback otherwise sends this public directory to React.
+        server.middlewares.use((req, _res, next) => {
+          req.url = req.url.replace(/^\/profile\/?(?=\?|$)/, '/profile/index.html');
+          next();
+        });
+      }
+    },
     { name: 'validate-public-content', apply: 'build', buildStart() { validateContent(); } },
     {
       enforce: 'pre',

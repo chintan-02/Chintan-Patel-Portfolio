@@ -39,7 +39,7 @@ function Capture({ project: p, lead, caption }) {
         <span className="window-dots" aria-hidden="true">● ● ●</span><span>{caption ?? p.title}</span><ArrowUpRight size={15} />
       </div>
       <div className="combined-screen">
-        <ResponsiveImage {...p.homepageVisual} sizes="(min-width:1280px) 526px, (min-width:761px) 43vw, 92vw" />
+        <ResponsiveImage {...p.homepageVisual} fetchPriority="low" sizes="(min-width:1280px) 526px, (min-width:761px) 43vw, 92vw" />
       </div>
       {lead && <p className="capture-note">{p.homepage.capture}<span>{p.homepage.captureScope}</span></p>}
     </Link>

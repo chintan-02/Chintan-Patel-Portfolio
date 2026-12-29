@@ -52,7 +52,7 @@ export function SiteNavigation({ compact = false }) {
           type="button"
           aria-label="Toggle navigation"
           aria-expanded={open}
-          aria-controls={id}
+          aria-controls={open ? id : undefined}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X size={19} /> : <Menu size={19} />}
@@ -133,7 +133,7 @@ export function CompactHeader({ secondary = false }) {
   return (
     <Container className="home-scroll-header" aria-label={secondary ? 'Site shortcuts' : undefined}>
       <div className="folio-wrap home-scroll-inner">
-        <HomeName className="home-scroll-name" />
+        <HomeName className="home-scroll-name inline-flex min-h-6 items-center" />
         <SiteNavigation compact />
       </div>
     </Container>

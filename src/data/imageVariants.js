@@ -1,4 +1,10 @@
 export const imageVariants = {
+  "/images/regimpact-walkthrough/clause-comparison.png": {
+    "width": 2048,
+    "height": 1036,
+    "base": "/images/responsive/clause-comparison",
+    "webpWidths": [2048]
+  },
   "/images/case-studies/triageai/05-prediction-result.png": {
     "width": 2148,
     "height": 1402,
@@ -30,7 +36,6 @@ export const imageDimensions = {
   '/images/case-studies/policygpt/10-policygpt-system-readiness.png': { width: 2988, height: 1722 },
   '/images/case-studies/product-finder/search-home.webp': { width: 1280, height: 710 },
   '/images/regimpact-walkthrough/change-register.png': { width: 2048, height: 1176 },
-  '/images/regimpact-walkthrough/clause-comparison.png': { width: 2048, height: 1036 },
   '/images/regimpact-walkthrough/viewer-review.png': { width: 2048, height: 1173 },
   '/images/case-studies/resumeiq/demo-v2.webp': { width: 1440, height: 1180 },
   '/images/case-studies/resumeiq/tailor-plan-v2.webp': { width: 1450, height: 1088 },

@@ -109,8 +109,7 @@ export const projects = [
     releaseUrl: 'https://github.com/chintan-02/regimpact-ai/releases/tag/v0.5.0',
     seo: {
       title: 'RegImpact AI | Regulatory Change & Controls Assurance Case Study',
-      description: 'RegImpact AI case study covering evidence-linked regulatory change detection, hybrid retrieval, control mapping, human approval, asynchronous processing, observability, infrastructure as code, and a verified Azure staging release.',
-      imageAlt: 'RegImpact AI regulatory change and controls assurance engineering case study'
+      description: 'Trace regulatory changes through hybrid section retrieval, deterministic control mapping and human review in RegImpact AI. Includes a September 2026 Azure staging run.'
     },
     caseStudyUrl: '/case-studies/regimpact-ai',
     accent: 'from-amber-400 to-cyan-400'
@@ -244,7 +243,7 @@ export const projects = [
     githubUrl: 'https://github.com/chintan-02/triageai-esi-care-routing',
     seo: {
       title: 'TriageAI — Clinical Intake & ESI Care Routing | Chintan Patel',
-      description: 'Educational ML demo with a 273-feature LightGBM model, review-first clinical NLP, Cloud Run, PostgreSQL, private PDF reports, workspace isolation and verified operational alerts.',
+      description: 'Explore LightGBM inference, offline evaluation, safety rules and clinician override in a SAIT team capstone. Educational demo without clinical validation.',
       imageAlt: 'TriageAI clinical intake command center and review-first ESI care-routing workflow',
       image: '/images/case-studies/triageai/01-command-center.png',
       width: 2944,
@@ -385,7 +384,7 @@ export const projects = [
     releaseUrl: 'https://github.com/chintan-02/policygpt-enterprise/releases/tag/v0.3.0',
     seo: {
       title: 'PolicyGPT Enterprise | Evidence-Gated Policy RAG Case Study',
-      description: 'Production-style policy RAG case study with FastAPI, Next.js, PostgreSQL, ChromaDB, evidence gating, page-level citations, confidence diagnostics, controlled evaluation, and Docker Compose.',
+      description: 'See how PolicyGPT uses FastAPI and ChromaDB for policy retrieval, page citations and refusals. Review local RAG evaluation on one fictional handbook.',
       imageAlt: 'PolicyGPT Enterprise evidence-backed policy answer with confidence diagnostics and page-level citations',
       image: '/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png',
       width: 1600,
@@ -452,7 +451,7 @@ export const projects = [
     liveUrl: 'https://product-finder-adk-chintan.netlify.app/',
     seo: {
       title: 'Product Finder AI Agent | Chintan Patel',
-      description: 'A conversational catalogue search with Google ADK, Gemini, validated filter updates, FastAPI, and a verified Cloud Run walkthrough.',
+      description: 'Follow a Google ADK agent through Gemini tool calls, conversation state and Python filter checks. Review scripted searches on a fixed catalogue.',
       imageAlt: 'Product Finder search interface and example queries',
       image: '/images/case-studies/product-finder/search-home.webp',
       width: 1280,
@@ -502,7 +501,7 @@ export const projects = [
     githubUrl: 'https://github.com/chintan-02/resumeiq',
     seo: {
       title: 'ResumeIQ — Evidence-Grounded Resume Tailoring | Chintan Patel',
-      description: 'ResumeIQ maps job requirements to exact evidence and checks drafted resume bullets for unsupported claims.',
+      description: 'Explore ResumeIQ’s NLP requirement matching, evidence links and claim checks for proposed edits, including false blocks on synthetic examples.',
       imageAlt: 'ResumeIQ fit map and highlighted resume evidence',
       image: '/images/case-studies/resumeiq/og-resumeiq.png',
       width: 1200,
