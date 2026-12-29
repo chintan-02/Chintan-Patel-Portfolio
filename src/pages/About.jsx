@@ -29,12 +29,12 @@ const values = [
   {
     icon: Gauge,
     title: 'Explainability over black boxes',
-    text: 'Explainability changes by system: clinical evidence and human review in TriageAI, exact resume citations and claim checks in ResumeIQ, and answerability diagnostics with citations and safe fallback in PolicyGPT. The common rule is intelligence you can trace, not output you must accept on faith.'
+    text: 'In our educational TriageAI demo, reviewers can check synthetic intake details and override a suggestion. In ResumeIQ, applicants can trace a proposed claim back to the text they supplied.'
   },
   {
     icon: Rocket,
     title: 'Ship, then improve',
-    text: 'TriageAI and Product Finder have cloud demo builds. RegImpact reached Azure staging in September 2026. PolicyGPT has a reproducible local Docker release. I keep those delivery states distinct and document the next operational steps.'
+    text: 'I document what each release demonstrated. RegImpact AI ran on Azure staging on 2 September 2026. PolicyGPT has a local Docker release. The cloud demo records for TriageAI and Product Finder don’t establish current availability.'
   }
 ];
 
@@ -62,13 +62,13 @@ export function About() {
               </h1>
               <div className="mt-6 space-y-4 text-[1rem] leading-8 text-ink-muted">
                 <p>
-                  My path runs from Computer Science and client-facing web development in India to professional supply-chain training in Canada and SAIT’s Post-Diploma Certificate in Integrated Artificial Intelligence in Calgary.
+                  I started in web development in India, building interfaces for clients and connecting them to REST APIs. In Canada, I studied supply chain management at MacEwan University and applied AI at SAIT.
                 </p>
                 <p>
-                  That mix shapes how I build applied ML systems: software engineering keeps the work usable and maintainable, supply chain gives me a lens on operational data and decision workflows, and AI brings the modeling layer into practical products.
+                  In my personal projects, I build Python APIs with FastAPI. In RegImpact AI, background workers process regulatory changes and PostgreSQL stores the evidence for reviewers. In PolicyGPT, I test whether answers cite the right pages and when the system should decline a question.
                 </p>
                 <p>
-                  I am looking for Applied AI Engineer, Machine Learning Engineer, and Full-Stack AI Engineer opportunities across Canada — especially where evaluated, traceable, and production-minded systems matter.
+                  {siteMeta.availability}
                 </p>
               </div>
 
@@ -99,7 +99,7 @@ export function About() {
                 </div>
                 <div>
                   <p className="font-bold text-ink">Chintan Patel</p>
-                  <p className="text-sm text-ink-faint">Applied AI Engineer</p>
+                  <p className="text-sm text-ink-faint">{siteMeta.headline}</p>
                 </div>
               </div>
               <div className="mt-5 space-y-3 border-t border-line pt-5 text-sm">
@@ -220,7 +220,7 @@ export function About() {
               Open to the right opportunity.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-[1rem] leading-8 text-ink-muted">
-              Applied AI Engineering, Machine Learning Engineering, GenAI/RAG, NLP, and AI-focused software-development opportunities across Canada. If this looks like a fit, the fastest next step is a quick email or a look at my Resume.
+              I’m also interested in machine learning, generative AI and agent engineering roles. Email me about the problem your team is working on.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button href={`mailto:${siteMeta.email}`} variant="onDarkAccent">Email me</Button>

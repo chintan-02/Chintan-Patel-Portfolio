@@ -11,6 +11,7 @@ import { portfolioRoles, roleEvidence } from '../src/data/roleEvidence.js';
 import { writingItems } from '../src/data/writing.js';
 import * as snapshots from '../src/data/projectEvidence.js';
 import { metadataForPath, pageTags } from '../src/data/routeMetadata.js';
+import { siteMeta } from '../src/data/siteMeta.js';
 
 test('public inventory and role evidence are complete', () => {
   validateContent();
@@ -50,6 +51,32 @@ for (const [name, patch, error] of [
 }
 
 const output = route => readFileSync('dist' + (route === '/' ? '' : route) + '/index.html', 'utf8');
+
+test('professional positioning stays distinct from employment and consistent on the static profile', () => {
+  const { title, structuredData } = metadataForPath('/');
+  const person = structuredData.find(item => item['@type'] === 'Person');
+  assert.equal(siteMeta.headline, 'Applied AI Engineer · Software Developer');
+  assert.equal(title, `${siteMeta.name} | ${siteMeta.headline}`);
+  assert.equal(person.jobTitle, undefined);
+  assert.equal(person.address.addressLocality, 'Edmonton');
+  assert.deepEqual(person.sameAs, [siteMeta.github, siteMeta.linkedin]);
+  for (const path of ['/', '/about', '/profile']) {
+    const html = output(path);
+    assert(html.split('<body>')[1].includes(siteMeta.headline), path);
+    for (const url of person.sameAs) assert(html.includes(`href="${url}"`), path);
+  }
+});
+
+test('career summaries preserve non-credit training and individual capstone scope', () => {
+  for (const path of ['/', '/about']) {
+    assert.match(output(path), /non-credit/i);
+    assert(output(path).includes('Professional Development Certificate'));
+  }
+  for (const path of ['/', '/about', '/profile']) {
+    const html = output(path);
+    assert.match(html, /<p\b[^>]*>(?=[^<]*team)[^<]*I integrated LightGBM/i);
+  }
+});
 
 test('Selected Work preserves the flagship, two supporting projects and their evidence', () => {
   const html = output('/');

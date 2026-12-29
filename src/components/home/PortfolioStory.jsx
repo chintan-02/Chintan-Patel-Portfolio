@@ -95,13 +95,13 @@ const path = [
     '2021–2024',
     'Turning requirements into software.',
     'Professional Web Development',
-    'At Divyaraj Design, I built and tested responsive interfaces. At Dreamview Technology, I translated client requirements into web applications, integrated REST APIs and managed delivery.',
+    'At Divyaraj Design, I built and tested responsive interfaces. At Dreamview Technology, I translated client requirements into web applications, integrated REST APIs and deployed updates.',
   ],
   [
     '2025',
     'Understanding business operations.',
     'Supply Chain and Logistics',
-    'At MacEwan University, I earned a Professional Development Certificate in Supply Chain Management & Logistics. I studied how inventory data and risk shape operational decisions.',
+    'At MacEwan University, I earned a non-credit Professional Development Certificate in Supply Chain Management & Logistics. I studied how inventory data and risk shape operational decisions.',
   ],
   [
     '2026',

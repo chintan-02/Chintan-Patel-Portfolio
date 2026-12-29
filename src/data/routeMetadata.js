@@ -13,7 +13,7 @@ const DEFAULT_IMAGE = {
 };
 
 const HOME_DESCRIPTION =
-  "Explore my AI projects for regulatory review, clinical intake, policy search, and product discovery. Built with Python, FastAPI, and React.";
+  "Chintan Patel is a software developer in Edmonton, Alberta. Explore Python and FastAPI projects in document retrieval, machine learning and human review.";
 const PROJECTS_DESCRIPTION =
   'Applied AI systems spanning ML, RAG, agentic workflows, full-stack product engineering, cloud delivery, evaluation, and operational reliability.';
 const CASE_STUDIES_DESCRIPTION =
@@ -21,9 +21,9 @@ const CASE_STUDIES_DESCRIPTION =
 const WRITING_DESCRIPTION =
   'Technical notes explaining ML concepts, project decisions, model evaluation, responsible AI, and production concerns.';
 const ABOUT_DESCRIPTION =
-  'Learn how Chintan Patel combines software engineering, ML, RAG, full-stack product development, and cloud delivery as an Applied AI Engineer in Edmonton, Alberta.';
+  'Meet Chintan Patel, a software developer in Edmonton. Read about his web development experience, AI studies at SAIT and work on a team capstone.';
 const CONTACT_DESCRIPTION =
-  'Contact Chintan Patel about Applied AI Engineer, Machine Learning Engineer, and Full-Stack AI Engineer opportunities in Canada.';
+  'Contact Chintan Patel in Edmonton about applied AI, Python backend, full-stack AI and software development roles across Canada.';
 const PRIVACY_DESCRIPTION =
   'How the Chintan Patel portfolio uses private, aggregate Netlify Web Analytics and handles external links, email, and public downloads.';
 const NOT_FOUND_DESCRIPTION =
@@ -69,7 +69,7 @@ function homeStructuredData() {
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
       '@id': `${BASE_URL}/#profile-page`,
-      name: `Chintan Patel | ${siteMeta.title} · ${siteMeta.specialization}`,
+      name: `${siteMeta.name} | ${siteMeta.headline}`,
       url: absoluteUrl('/'),
       mainEntity: { '@id': PERSON_ID },
       isPartOf: { '@id': WEBSITE_ID }
@@ -79,7 +79,7 @@ function homeStructuredData() {
       '@type': 'Person',
       '@id': PERSON_ID,
       name: siteMeta.name,
-      jobTitle: siteMeta.title,
+      description: 'Software developer in Edmonton building Python APIs and applied AI projects with human review.',
       url: absoluteUrl('/'),
       sameAs: [siteMeta.github, siteMeta.linkedin],
       address: {
@@ -171,7 +171,7 @@ function resolvePage(pathname) {
 
   if (path === '/') {
     return {
-      title: `Chintan Patel | ${siteMeta.title} · ${siteMeta.specialization}`,
+      title: `${siteMeta.name} | ${siteMeta.headline}`,
       description: HOME_DESCRIPTION,
       canonical: absoluteUrl('/'),
       ...image,
@@ -198,11 +198,11 @@ function resolvePage(pathname) {
       description: WRITING_DESCRIPTION
     },
     '/about': {
-      title: 'About Chintan Patel | Applied AI Engineer',
+      title: `About ${siteMeta.name} | ${siteMeta.headline}`,
       description: ABOUT_DESCRIPTION
     },
     '/contact': {
-      title: 'Contact Chintan Patel | Applied AI Engineer',
+      title: 'Contact Chintan Patel | AI and Software Development',
       description: CONTACT_DESCRIPTION
     },
     '/privacy': {

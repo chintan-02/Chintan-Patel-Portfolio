@@ -1,4 +1,4 @@
-# Chintan Patel — Applied AI/ML Engineering Portfolio
+# Chintan Patel — Applied AI Engineer · Software Developer
 
 <div align="center">
 
@@ -9,7 +9,7 @@
 ![Three.js](https://img.shields.io/badge/3D-React_Three_Fiber-000000?style=flat-square&logo=threedotjs&logoColor=white)
 ![Netlify](https://img.shields.io/badge/Deployment-Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)
 
-**A recruiter-focused portfolio for applied AI/ML engineering, data science, NLP, RAG, and responsible AI product work.**
+**Software and applied AI projects, with implementation details, evaluation results and limitations.**
 
 [Live Portfolio](https://chintanpatel.dev/) ·
 [GitHub Profile](https://github.com/chintan-02) ·
@@ -51,14 +51,7 @@ The site is built to help technical recruiters, hiring managers, engineers, and 
 - which capabilities are completed, experimental, or planned
 - how I communicate technical work clearly
 
-The portfolio targets opportunities in:
-
-- Applied AI/ML Engineering
-- Machine Learning Engineering
-- Data Science
-- NLP and RAG Engineering
-- MLOps
-- AI-focused Software Development
+I’m looking for Applied AI Engineer, Python Backend Developer, Full-Stack AI Engineer and Software Developer roles across Canada. I’m also interested in machine learning, generative AI and agentic AI engineering.
 
 ---
 
@@ -823,7 +816,9 @@ The portfolio itself is a deployed frontend application and project communicatio
 
 **Chintan Patel**
 
-Applied AI/ML Engineer based in Calgary, Alberta, Canada.
+Applied AI Engineer · Software Developer
+
+Based in Edmonton, Alberta, Canada.
 
 - [Portfolio](https://chintanpatel.dev/)
 - [LinkedIn](https://www.linkedin.com/in/chintan-patel-ai/)

@@ -15,7 +15,7 @@ export function Contact() {
 
   const context = [
     { icon: MapPin, label: 'Based in', value: siteMeta.location },
-    { icon: Compass, label: 'Focus', value: 'ML products · RAG · Full-stack AI systems' }
+    { icon: Compass, label: 'Focus', value: 'Python APIs · Retrieval · Evaluated AI workflows' }
   ];
 
   return (

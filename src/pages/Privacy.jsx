@@ -60,7 +60,7 @@ export function Privacy() {
               services&apos; own privacy practices. Following an external link leaves this portfolio.
             </p>
             <p className="mt-4 text-sm leading-7 text-ink-muted">
-              The downloadable resume is a static public document. Email links open the
+              The downloadable Resume is a static public document. Email links open the
               visitor&apos;s email client; messages visitors choose to send are handled through email.
             </p>
           </section>

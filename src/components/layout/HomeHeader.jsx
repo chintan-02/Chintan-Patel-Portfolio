@@ -97,7 +97,7 @@ export function HomeHeader() {
             >
               Chintan Patel
             </Link>
-            <p className="hero-permanent-role">Applied AI Engineer · Software Developer</p>
+            <p className="hero-permanent-role">{siteMeta.headline}</p>
           </div>
           <div className="home-right">
             <SiteNavigation />
