@@ -104,7 +104,7 @@ export function HomeHeader() {
           </div>
         </div>
       </header>
-      {scrolled && <CompactHeader />}
+      {scrolled && <CompactHeader secondary />}
     </>
   );
 }
@@ -127,13 +127,15 @@ function HomeName({ className }) {
     </Link>
   );
 }
-export function CompactHeader() {
+export function CompactHeader({ secondary = false }) {
+  // The homepage keeps its original banner when the sticky navigation appears.
+  const Container = secondary ? 'section' : 'header';
   return (
-    <header className="home-scroll-header">
+    <Container className="home-scroll-header" aria-label={secondary ? 'Site shortcuts' : undefined}>
       <div className="folio-wrap home-scroll-inner">
         <HomeName className="home-scroll-name" />
         <SiteNavigation compact />
       </div>
-    </header>
+    </Container>
   );
 }

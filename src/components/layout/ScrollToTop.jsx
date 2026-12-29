@@ -1,11 +1,30 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
 
 export function ScrollToTop() {
-  const { pathname, hash, key } = useLocation();
+  const location = useLocation();
+  const navigation = useNavigationType();
+  const previous = useRef(null);
 
   useEffect(() => {
-    if (!hash) {
+    const { pathname, hash, key, state } = location;
+    const from = previous.current;
+    previous.current = location;
+
+    // Picker changes are in-place. A fresh visit or refresh still follows its fragment.
+    if (pathname === '/' && from?.pathname === '/' && (
+      (navigation === 'PUSH' && state?.roleSelection) ||
+      (navigation === 'POP' && from.search !== location.search &&
+        (state?.roleSelection || from.state?.roleSelection))
+    )) return;
+
+    // Only the matching history entry can restore one of the two internal evidence actions.
+    const returning = navigation === 'POP' && pathname === '/' && from?.state?.roleOrigin === key;
+    const targetId = returning
+      ? (from.state.roleAction === 'walkthrough' ? 'role-walkthrough' : 'role-study')
+      : hash.slice(1);
+
+    if (!targetId) {
       window.scrollTo(0, 0);
       return;
     }
@@ -27,9 +46,10 @@ export function ScrollToTop() {
 
     function findTarget() {
       if (signal.aborted || window.location.hash !== hash) return stop();
-      const target = document.getElementById(hash.slice(1));
+      const target = document.getElementById(targetId);
       if (!target) return;
       pending.disconnect();
+      if (returning) target.focus({ preventScroll: true });
 
       let previousTop;
       const align = () => {
@@ -38,8 +58,8 @@ export function ScrollToTop() {
         if (previousTop !== undefined && Math.abs(top - previousTop) < 1) return;
         previousTop = top;
         target.scrollIntoView({
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-          block: 'start'
+          behavior: returning || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          block: returning ? 'center' : 'start'
         });
       };
 
@@ -58,7 +78,7 @@ export function ScrollToTop() {
       cancelAnimationFrame(frame);
       stop();
     };
-  }, [pathname, hash, key]);
+  }, [location, navigation]);
 
   return null;
 }
