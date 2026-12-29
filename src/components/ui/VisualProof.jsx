@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, FileSearch, Image, Layers3, Maximize2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { imageDimensions } from '../../data/imageVariants.js';
+
 export function ProductPreview({ project, slug, title, className = '' }) {
   const key = slug ?? project?.slug;
   const captures = {
@@ -14,7 +16,7 @@ export function ProductPreview({ project, slug, title, className = '' }) {
   if (!capture) return null;
   return <figure className={`overflow-hidden rounded-panel border border-line ${className}`}>
     <Link to={capture.href} aria-label={`Open ${title ?? project?.title ?? key} case study`}>
-      <img src={capture.src} alt={capture.alt} loading="lazy" decoding="async" className="h-auto max-h-[430px] w-full object-contain object-top" />
+      <img width={imageDimensions[capture.src]?.width} height={imageDimensions[capture.src]?.height} src={capture.src} alt={capture.alt} loading="lazy" decoding="async" className="h-auto max-h-[430px] w-full object-contain object-top" />
     </Link>
   </figure>;
 }
@@ -178,6 +180,8 @@ export function ExpandableImage({
       >
         <img
           src={src}
+          width={imageDimensions[src]?.width}
+          height={imageDimensions[src]?.height}
           alt={alt}
           loading={loading}
           decoding="async"

@@ -637,6 +637,11 @@ html.cursor-none textarea { cursor: text; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The opacity-only client variant leaves the server's initial Y offset in place. */
+  .prerender-reveal {
+    transform: none !important;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;

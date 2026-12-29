@@ -1,3 +1,4 @@
+import { StudyReader } from '../components/projects/StudyReader.jsx';
 import { lazy, Suspense } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -49,16 +50,14 @@ export function CaseStudy({ studyModules }) {
         {/* back nav */}
         <Link
           to="/projects"
-          className="group mb-10 inline-flex items-center gap-2 rounded-lg border border-line bg-[rgb(var(--surface2-rgb)/0.7)] px-4 py-2 text-sm font-semibold text-ink-muted transition-all hover:-translate-x-0.5 hover:border-accent hover:text-accent"
+          className="study-back group mb-10 inline-flex items-center gap-2 rounded-lg border border-line bg-[rgb(var(--surface2-rgb)/0.7)] px-4 py-2 text-sm font-semibold text-ink-muted transition-all hover:-translate-x-0.5 hover:border-accent hover:text-accent"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
           Back to Work
         </Link>
-        <div className="prose-ai">
-          <Suspense fallback={<ContentFallback />}>
-            <Study />
-          </Suspense>
-        </div>
+        <Suspense fallback={<ContentFallback />}>
+          <StudyReader key={canonicalSlug} slug={canonicalSlug} Study={Study} />
+        </Suspense>
 
         {engineeringNote && (
           <aside className="mb-8 flex flex-col justify-between gap-4 rounded-panel border border-line bg-[rgb(var(--surface-rgb)/0.72)] p-5 sm:flex-row sm:items-center">

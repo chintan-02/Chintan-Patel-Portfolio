@@ -6,35 +6,20 @@ import { Button } from '../components/ui/Button.jsx';
 import { siteMeta } from '../data/siteMeta.js';
 import { cn } from '../lib/utils.js';
 
+import {technicalExperience} from '../data/experience.js';
+import {education} from '../data/education.js';
 const ICON_TILE = 'border border-line bg-[rgb(var(--accent-rgb)/0.08)] text-accent';
 
-const timeline = [
-  {
-    icon: GraduationCap,
-    period: 'August 2019',
-    title: 'Computer Science foundation, India',
-    detail: 'Completed a Bachelor of Engineering in Computer Science and Engineering through Gujarat Technological University at ITM Universe, building a foundation in programming, databases, software engineering, and web development.'
-  },
-  {
-    icon: Briefcase,
-    period: '2021 – 2024',
-    title: 'Web development · India',
-    detail: 'Worked in web development at Divyaraj Design and Dreamview Technology in India, building websites and web applications around requirements, implementation, deployment, and support.'
-  },
-  {
-    icon: MapPin,
-    period: 'January 2025 – December 2025',
-    title: 'MacEwan · Supply Chain & Logistics',
-    detail: 'Completed a Professional Development Certificate in Supply Chain Management & Logistics through MacEwan University’s School of Continuing Education, strengthening my understanding of operational data, process flows, inventory, analytics, and risk.'
-  },
-  {
-    icon: Rocket,
-    period: 'January 2026 – August 2026',
-    title: 'Integrated Artificial Intelligence at SAIT',
-    detail: 'Completed SAIT’s Post-Diploma Certificate in Integrated Artificial Intelligence, developing end-to-end experience across machine learning, NLP, computer vision, responsible AI, cloud computing, model evaluation, APIs, deployment, and capstone development.'
-  }
-];
 
+const chapters = [
+  {heading:'Work experience', rows:[
+    {icon:Briefcase, period:'Started October 2026 · Edmonton', title:'Field Technician · UNIQ IT Services', detail:'Part-time IT support for point-of-sale systems and network connectivity.'},
+    ...technicalExperience.map(job=>({icon:Code2,period:job.period+' · '+job.location,title:job.role+' · '+job.org,detail:job.summary}))
+  ]},
+  {heading:'Education and qualifications', rows:education.map(item=>({
+    icon:GraduationCap,period:item.period,title:item.degree,detail:item.school+' — '+item.note
+  }))}
+]
 const values = [
   {
     icon: Code2,
@@ -49,7 +34,7 @@ const values = [
   {
     icon: Rocket,
     title: 'Ship, then improve',
-    text: 'TriageAI and Product Finder run as public cloud demos. RegImpact has a validated Azure staging release; PolicyGPT has a reproducible local Docker release. I keep those delivery states distinct and document the next operational steps.'
+    text: 'TriageAI and Product Finder have cloud demo builds. RegImpact reached Azure staging in September 2026. PolicyGPT has a reproducible local Docker release. I keep those delivery states distinct and document the next operational steps.'
   }
 ];
 
@@ -73,7 +58,7 @@ export function About() {
                 About
               </span>
               <h1 className="mt-6 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ink">
-                CS grad turned AI engineer,<br className="hidden sm:block" /> building in Edmonton.
+                Software developer building practical AI systems.
               </h1>
               <div className="mt-6 space-y-4 text-[1rem] leading-8 text-ink-muted">
                 <p>
@@ -148,15 +133,16 @@ export function About() {
           </div>
         </Reveal>
 
+        {chapters.map(({heading, rows:timeline})=><section key={heading}>
         {/* Timeline — connected nodes rather than stacked boxes, echoing the
             site's "intelligence you can trace" / connected-points visual
             language instead of sitting next to it as a generic stack. */}
         <Reveal>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">The path here</h2>
-            <Link to="/projects" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-faint transition-colors hover:text-accent">
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">{heading}</h2>
+            {heading==='Work experience' && <Link to="/projects" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-faint transition-colors hover:text-accent">
               Explore current work <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </Link>}
           </div>
         </Reveal>
         <div className="relative mb-16">
@@ -204,6 +190,7 @@ export function About() {
         </div>
 
 
+        </section>)}
         {/* Values */}
         <Reveal>
           <h2 className="mb-8 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">How I work</h2>
@@ -233,11 +220,11 @@ export function About() {
               Open to the right opportunity.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-[1rem] leading-8 text-ink-muted">
-              Applied AI Engineering, Machine Learning Engineering, GenAI/RAG, NLP, and AI-focused software-development opportunities across Canada. If this looks like a fit, the fastest next step is a quick email or a look at the resume.
+              Applied AI Engineering, Machine Learning Engineering, GenAI/RAG, NLP, and AI-focused software-development opportunities across Canada. If this looks like a fit, the fastest next step is a quick email or a look at my Resume.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button href={`mailto:${siteMeta.email}`} variant="onDarkAccent">Email me</Button>
-              <Button href={siteMeta.resume} variant="onDark" download icon={false}>Download resume</Button>
+              <Button href={siteMeta.resume} variant="onDark" download icon={false}>Download Resume</Button>
             </div>
           </div>
         </Reveal>

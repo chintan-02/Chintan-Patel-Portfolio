@@ -1,3 +1,4 @@
+import { SystemEvidence } from '../components/engineering/SystemEvidence.jsx';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, GitPullRequest, ShieldCheck } from 'lucide-react';
 import { engineeringExample as example, engineeringPractices, engineeringBoundaries, operatorVerification as verification } from '../data/engineering.js';
@@ -22,7 +23,7 @@ export function Engineering() {
             <div><h1 className="max-w-3xl font-display-serif text-[clamp(2.8rem,6vw,5rem)] font-normal leading-[1.06] tracking-[-0.035em] text-ink">Engineering decisions.<br /><span className="italic text-accent">Tested in practice.</span></h1><p className="mt-6 max-w-2xl text-lg leading-8 text-ink-muted">How I turn AI assistance into reviewed, verifiable software—from architecture and implementation to security and delivery.</p></div>
             <div className="engineering-ownership border-l-2 border-accent pl-5"><p className="text-sm font-semibold text-ink">The tool helps. The responsibility stays.</p><p className="mt-3 text-sm leading-7 text-ink-muted">I use ChatGPT and Codex for investigation, implementation support and review. These examples show automated review and an operator-run test that corrected an incomplete AI recommendation.</p></div>
           </div>
-          <nav aria-label="On this page" className="mt-9 flex flex-wrap gap-x-7 gap-y-3 border-t border-line pt-5"><a className="engineering-link" href="#staging-lifecycle">The walkthrough <ArrowDown size={15} aria-hidden="true" /></a><a className="engineering-link" href="#triageai-iam-verification">Testing an AI proposal</a><a className="engineering-link" href="#review-decisions">Review decisions</a><a className="engineering-link" href="#boundaries">Working boundaries</a></nav>
+          <nav aria-label="On this page" className="mt-9 flex flex-wrap gap-x-7 gap-y-3 border-t border-line pt-5"><a className="engineering-link" href="#system-evidence">Architecture & evidence</a><a className="engineering-link" href="#staging-lifecycle">The walkthrough <ArrowDown size={15} aria-hidden="true" /></a><a className="engineering-link" href="#triageai-iam-verification">Testing an AI proposal</a><a className="engineering-link" href="#review-decisions">Review decisions</a><a className="engineering-link" href="#boundaries">Working boundaries</a></nav>
         </div>
       </header>
 
@@ -31,6 +32,7 @@ export function Engineering() {
           {engineeringPractices.map((p, i) => <div key={p.title} className="flex gap-4"><span className="shrink-0 whitespace-nowrap font-mono text-xs text-accent pt-1">0{i + 1}</span><div><h2 className="text-sm font-semibold text-ink">{p.title}</h2><p className="mt-2 text-sm leading-6 text-ink-muted">{p.text}</p></div></div>)}
         </section>
 
+        <SystemEvidence />
         <article id={example.id} className="engineering-anchor py-16 sm:py-20" aria-labelledby="walkthrough-title">
           <div className="flex flex-wrap items-center justify-between gap-3"><p className="engineering-eyebrow">01 / Featured walkthrough</p><span className="text-xs text-ink-muted">{example.project} · {example.date}</span></div>
           <h2 id="walkthrough-title" className="mt-5 max-w-3xl font-display text-3xl font-semibold leading-tight tracking-[-0.04em] text-ink sm:text-4xl">{example.title}</h2>

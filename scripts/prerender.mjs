@@ -47,7 +47,19 @@ try {
     assert(page.includes(`data-prerendered="${route}"`), `${route}: root replacement failed`);
     assert.equal((page.match(/<link rel="canonical"/g) ?? []).length, 1, `${route}: duplicate canonicals`);
     assert.equal((page.match(/<title>/g) ?? []).length, 1, `${route}: duplicate titles`);
-    if (route === '/') assert(page.includes('lower is better') && page.includes('explore-by-role'));
+    if (route === '/') {
+      assert(page.includes('explore-by-role') && page.includes('id="selected-work"'));
+      assert(page.includes('70.37%') && page.includes('54.70%') && page.includes('model card reports different values'));
+      assert.equal((html.match(/class="combined-project /g) ?? []).length, 3);
+    }
+    if (route === '/projects') {
+      assert(html.includes('id="engineering-portfolio-map"') && html.includes('id="roadmap"'));
+      assert.equal((html.match(/data-project="/g) ?? []).length, 9);
+      assert.equal((html.match(/class="project-stop"/g) ?? []).length, 5);
+    }
+    if (route === '/case-studies/regimpact-ai') {
+      assert(html.includes('id="verified-local-walkthrough"'), 'Missing Engineering walkthrough destination');
+    }
     if (route === '/case-studies/triageai') assert(page.includes('70.37%') && page.includes('54.70%'));
     if (route.startsWith('/writing/')) assert(page.includes('TechArticle') && page.includes('prose-ai'));
     if (route === '/writing/regimpact-human-ai-evaluation') {

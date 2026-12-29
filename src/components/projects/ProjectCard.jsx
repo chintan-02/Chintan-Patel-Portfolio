@@ -35,11 +35,12 @@ export function ProjectCard({ project }) {
           </div>
         </div>
 
-        <p className="max-w-[78ch] text-[0.95rem] leading-7 text-ink-muted">{project.description}</p>
+        <p className="max-w-[78ch] text-[0.95rem] leading-7 text-ink-muted">{project.description}{project.cardScope && ' ' + project.cardScope}</p>
 
         {proofStrip.length > 0 ? (
           <div
             className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+            role="group"
             aria-label={`${project.title} proof`}
           >
             {proofStrip.map((proof) => (

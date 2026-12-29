@@ -7,31 +7,41 @@ export const projects = [
     subtitle: 'Regulatory Change Impact & Controls Assurance Platform',
     status: 'Locally verified reviewer workflow · v0.5.0 Azure staging',
     featured: true,
-    featuredOrder: 2,
+    featuredOrder: 1,
     proofHighlight: {
       value: 'Ephemeral',
       label: 'Azure staging lifecycle',
       detail: 'Provision → validate → preserve evidence → teardown'
     },
     homepage: {
-      displayTitle: 'RegImpact AI',
+      order: 1,
+      category: 'Regulatory intelligence',
+      subtitle: 'Which controls need a second look when a rule changes?',
+      description: 'I built the FastAPI services and Next.js review interface that connect a changed clause to its source, a proposed control and an analyst’s decision.',
+      status: 'Azure staging · 2 Sep 2026',
+      scope: 'The screenshot shows a later local walkthrough with synthetic data. The September release documents staging only.',
       metrics: [
-        { value: 'Hybrid', label: 'Keyword + vector retrieval' },
-        { value: 'Human review', label: 'Approval before consequential decisions' }
+        {
+          value: '72 → 24 hours',
+          label: 'Reporting window in the sample clause'
+        },
+        {
+          value: 'Deferred',
+          label: 'Analyst decision on control REG-IR-01'
+        }
       ],
-      stack: ['FastAPI', 'Next.js', 'PostgreSQL + pgvector', 'Redis', 'Azure Container Apps'],
-      scope: 'Reviewer walkthrough verified locally. Azure staging evidence covers the v0.5.0 release.'
+      stack: [
+        'FastAPI',
+        'Next.js',
+        'PostgreSQL + pgvector',
+        'Redis',
+        'Azure Container Apps'
+      ]
     },
     homepageVisual: {
-      type: 'evidence',
-      eyebrow: 'Verified Azure delivery + FinOps',
-      title: 'Production-shaped validation without idle cloud spend',
-      items: [
-        'Protected staging environment · Azure Canada Central',
-        'OIDC-authenticated GitHub Actions + Bicep delivery',
-        'Scheduler and dispatcher redesigned as bounded Container Apps Jobs',
-        'Default lifecycle: validate, retain evidence, then tear down staging'
-      ]
+      type: 'image',
+      src: '/images/regimpact-walkthrough/clause-comparison.png',
+      alt: 'Two synthetic reporting windows compared in RegImpact AI'
     },
     description:
       'Helps analysts see what changed in a regulation, identify affected obligations, and review the controls that may need updating.',
@@ -108,26 +118,41 @@ export const projects = [
     subtitle: 'Clinical Intake & ESI Care Routing Assistant',
     status: 'Live educational demo · Cloud Run + PostgreSQL',
     featured: true,
-    featuredOrder: 1,
+    featuredOrder: 2,
     proofHighlight: {
       value: '0.68%',
       label: 'ESI 3 → 5 under-triage · lower is better',
       detail: 'Share of true ESI 3 test cases predicted as ESI 5'
     },
     homepage: {
-      displayTitle: 'TriageAI / SympDirect',
+      order: 2,
+      category: 'Clinical decision support',
+      subtitle: 'Clinical intake, with a human in control.',
+      description: 'I integrated the LightGBM model into our SAIT team’s review workflow. Clinicians can correct the intake and override a suggestion.',
+      status: 'Educational team demo',
+      scope: 'Offline registry test. The model card reports different values. This educational project has no clinical validation.',
       metrics: [
-        { value: '70.4%', label: 'Macro F1 · ESI 3/4/5 test set' },
-        { value: '0.68%', label: 'ESI 3 → 5 under-triage · lower is better' }
+        {
+          value: '70.37%',
+          label: 'Macro F1 · ESI 3/4/5'
+        },
+        {
+          value: '54.70%',
+          label: 'ESI 5 F1 · weakest class'
+        }
       ],
-      stack: ['React', 'FastAPI', 'LightGBM', 'PostgreSQL', 'Cloud Run'],
-      scope: 'Live Netlify + Cloud Run demo · private workspaces · educational decision support only'
+      stack: [
+        'React',
+        'FastAPI',
+        'LightGBM',
+        'PostgreSQL',
+        'Cloud Run'
+      ]
     },
     homepageVisual: {
       type: 'image',
       src: '/images/case-studies/triageai/05-prediction-result.png',
-      alt: 'TriageAI prediction result showing LightGBM probabilities, routing recommendation, and safety-aware decision support',
-      caption: 'Prediction result with model probabilities, recommendation, and safety-aware routing context.'
+      alt: 'TriageAI prediction and clinician sign-off'
     },
     description:
       'An educational intake assistant that turns clinical notes into reviewable fields and care-routing suggestions, with clinicians responsible for the final decision.',
@@ -233,19 +258,34 @@ export const projects = [
       detail: '230 backend + 128 frontend'
     },
     homepage: {
-      displayTitle: 'PolicyGPT Enterprise',
+      order: 3,
+      category: 'Retrieval-augmented generation',
+      subtitle: 'A useful answer shows its sources.',
+      description: 'I built a policy search workflow that cites the page behind an answer and declines questions when the retrieved passages lack support.',
+      status: 'Local Docker release',
+      scope: 'The holdout uses a fictional handbook. The test count describes software coverage, separate from answer quality.',
       metrics: [
-        { value: '23/24', label: 'Final holdout cases passed' },
-        { value: '358', label: 'PolicyGPT tests · release snapshot' }
+        {
+          value: '23/24',
+          label: 'Local holdout cases passed'
+        },
+        {
+          value: '358 tests',
+          label: 'Release software suite'
+        }
       ],
-      stack: ['Next.js', 'FastAPI', 'PostgreSQL', 'ChromaDB', 'Docker Compose'],
-      scope: 'Reproducible local Docker release. Benchmark covers one fictional policy handbook.'
+      stack: [
+        'Next.js',
+        'FastAPI',
+        'PostgreSQL',
+        'ChromaDB',
+        'Docker Compose'
+      ]
     },
     homepageVisual: {
       type: 'image',
       src: '/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png',
-      alt: 'PolicyGPT Enterprise citation-backed policy answer with confidence diagnostics and page-level evidence',
-      caption: 'Citation-backed answer with calibrated confidence and page-level evidence.'
+      alt: 'PolicyGPT answer with supporting page citations'
     },
     description:
       'Answers questions about uploaded policy PDFs with page-level sources, and falls back safely when the documents do not support an answer.',
@@ -344,7 +384,7 @@ export const projects = [
     category: 'AI Agents',
     title: 'Product Finder AI Agent',
     subtitle: 'Grounded Product Search with Deterministic Tools',
-    status: 'Deployed · Google Cloud Run + Netlify',
+    status: 'Cloud Run + Netlify · sample catalog',
     featured: true,
     featuredOrder: 4,
     proofHighlight: {
@@ -400,7 +440,7 @@ export const projects = [
     category: 'NLP / Resume Intelligence',
     title: 'ResumeIQ',
     subtitle: 'Evidence-Grounded Resume Tailoring',
-    status: 'Live educational demo',
+    status: 'Educational demo · synthetic evaluation',
     featured: true,
     featuredOrder: 3.5,
     homepage: {
@@ -418,6 +458,7 @@ export const projects = [
       caption: 'ResumeIQ explains how strongly the cited resume passage supports each requirement.'
     },
     description: 'Maps job requirements to exact resume passages, grades evidence strength, and checks drafted bullets for unsupported claims.',
+    cardScope: 'Checker v3 wrongly blocked 3/20 honest drafts. The synthetic test cases were AI-drafted and may share the same assistant’s biases.',
     problem: 'Keyword overlap obscures weak evidence, and generated rewrites can exaggerate what a candidate did.',
     contribution: 'Built evidence matching, document parsing, optional Claude drafting, deterministic claim checks, and a Next.js workflow backed by FastAPI.',
     outcome: 'Matcher v3 scored 0.77 macro-F1 on 34 synthetic held-out cases. Checker v3 blocked 20/20 overstated drafts and wrongly blocked 3/20 honest drafts on its holdout. In a live model run, an AI audit found no clearly overstated final bullet, while new synonyms still caused false alarms.',

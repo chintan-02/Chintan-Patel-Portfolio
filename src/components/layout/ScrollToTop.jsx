@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 export function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
     if (!hash) {
@@ -10,36 +10,55 @@ export function ScrollToTop() {
       return;
     }
 
-    // The destination can still be suspended while its route module loads.
-    // Watch for the section instead of assuming one animation frame is enough.
-    const id = hash.slice(1);
-    let observer;
-    let timeout;
-    const scrollWhenReady = () => {
-      const target = document.getElementById(id);
-      if (!target) return false;
-      observer?.disconnect();
-      window.clearTimeout(timeout);
-      target.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        block: 'start'
-      });
-      return true;
-    };
+    // A lazy route can mount after navigation. Stop following its target as
+    // soon as the reader takes control, including during font loading.
+    const controller = new AbortController();
+    const { signal } = controller;
+    let pending;
+    let layout;
+    function stop() {
+      controller.abort();
+      pending?.disconnect();
+      layout?.disconnect();
+    }
+    for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown']) {
+      window.addEventListener(type, stop, { signal, passive: true });
+    }
 
-    const frame = requestAnimationFrame(() => {
-      if (scrollWhenReady()) return;
-      observer = new MutationObserver(scrollWhenReady);
-      observer.observe(document.body, { childList: true, subtree: true });
-      timeout = window.setTimeout(() => observer.disconnect(), 10000);
-    });
+    function findTarget() {
+      if (signal.aborted || window.location.hash !== hash) return stop();
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      pending.disconnect();
 
+      let previousTop;
+      const align = () => {
+        if (signal.aborted || !target.isConnected || window.location.hash !== hash) return;
+        const top = target.getBoundingClientRect().top + window.scrollY;
+        if (previousTop !== undefined && Math.abs(top - previousTop) < 1) return;
+        previousTop = top;
+        target.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          block: 'start'
+        });
+      };
+
+      // A prerendered heading may move when the contents links hydrate or
+      // web fonts reflow the text. Scroll margins account for the sticky bar.
+      align();
+      layout = new ResizeObserver(align);
+      layout.observe(document.getElementById('main-content'));
+      document.fonts.ready.then(align);
+    }
+
+    pending = new MutationObserver(findTarget);
+    pending.observe(document.getElementById('root'), { childList: true, subtree: true });
+    const frame = requestAnimationFrame(findTarget);
     return () => {
       cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.clearTimeout(timeout);
+      stop();
     };
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return null;
 }

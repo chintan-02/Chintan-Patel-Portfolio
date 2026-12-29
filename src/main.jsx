@@ -25,3 +25,4 @@ if (root.dataset.prerendered === window.location.pathname.replace(/\/+$/, '') ||
 }
 
 import './styles/concept.css';
+import './styles/portfolio.css';
