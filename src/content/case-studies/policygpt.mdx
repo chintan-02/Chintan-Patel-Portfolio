@@ -1,3 +1,4 @@
+import { Architecture } from '../../components/ui/Architecture.jsx';
 import { holdout } from '../../data/projectEvidence.js';
 import { EvidenceLink, VisualFlow, CaseStudyHero, ScreenshotGallery, StatusBadges, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -59,29 +60,19 @@ I built PolicyGPT as an independent local engineering project for policy owners 
 
 ## Technology stack
 
-<div className="my-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {[
-    ["API", ["FastAPI", "Pydantic v2", "Python", "SQLAlchemy", "Alembic"]],
-    ["RAG", ["SentenceTransformers", "PyMuPDF", "Vector Search", "Evidence Gating", "Confidence Scoring"]],
-    ["Persistence", ["PostgreSQL", "ChromaDB", "Atomic Source Storage"]],
-    ["Generation", ["Groq", "OpenAI-compatible API", "Citation-only Fallback"]],
-    ["Frontend", ["Next.js", "React", "TypeScript", "shadcn / Base UI"]],
-    ["Operations", ["Docker Compose", "structlog", "Health Checks", "Named Volumes"]],
-    ["Testing", ["pytest", "Vitest", "RAG Evaluation", "Release Verification"]]
-  ].map(([layer, technologies]) => (
-    <section key={layer} className="rounded-card border border-line bg-[rgb(var(--surface-rgb)/0.76)] p-4 shadow-card">
-      <h3 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent">{layer}</h3>
-      <TechStackBlock items={technologies} />
-    </section>
-  ))}
-</div>
-
-Primary skills demonstrated:
-
-<TechStackBlock items={["RAG", "LLM Engineering", "FastAPI", "Next.js", "ChromaDB", "PostgreSQL", "SentenceTransformers", "Docker Compose", "RAG Evaluation", "Observability"]} />
+<TechStackBlock groups={[
+  ["Review console", ["Next.js", "React", "TypeScript", "shadcn", "Base UI"]],
+  ["Document API", ["Python", "FastAPI", "Pydantic v2"]],
+  ["PDF retrieval", ["PyMuPDF", "SentenceTransformers", "ChromaDB"]],
+  ["Document registry", ["PostgreSQL", "SQLAlchemy", "Alembic"]],
+  ["Optional LLM", ["Groq", "OpenAI-compatible API"]],
+  ["Local operations", ["Docker Compose", "structlog"]],
+  ["Testing & release", ["pytest", "Vitest", "Release verifier"]],
+]} />
 
 <h2 id="architecture-flow" tabIndex={-1}>Ingestion and evidence retrieval</h2>
 
+<Architecture project="policygpt">
 <VisualFlow
   title="Processing Pipeline"
   steps={[
@@ -93,6 +84,7 @@ Primary skills demonstrated:
     { title: "Return and observe", description: "Citations, safe fallback, evaluation artifacts, request IDs and readiness state" }
   ]}
 />
+</Architecture>
 
 The ownership boundaries are explicit: PostgreSQL owns identity and lifecycle, source storage owns original PDFs, ChromaDB owns retrievable evidence, and the evaluation workflow owns completed benchmark artifacts.
 

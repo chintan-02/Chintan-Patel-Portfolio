@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PRERENDER_ROUTES, CASE_STUDY_ROUTES } from './case-study-metadata.mjs';
-import { validateContent } from './validate-content.mjs';
+import { validateContent, validateSelectedWork } from './validate-content.mjs';
+import { maps } from '../src/components/ui/architectureMaps.js';
 import { validateFinalPage } from './validate-case-study-html.mjs';
 import { projects, selectedProjects, catalogProjects } from '../src/data/projects.js';
 import { areas, details, roadmap } from '../src/data/portfolioMap.js';
@@ -49,6 +50,88 @@ for (const [name, patch, error] of [
 }
 
 const output = route => readFileSync('dist' + (route === '/' ? '' : route) + '/index.html', 'utf8');
+
+test('Selected Work preserves the flagship, two supporting projects and their evidence', () => {
+  const html = output('/');
+  validateSelectedWork(html);
+  for (const [original, replacement] of [
+    ['class="showcase-lead"', 'class="showcase-pair"'],
+    ['<h3>TriageAI</h3>', '<h3>ResumeIQ</h3>'],
+    ['Sample regulatory deadline', 'Time saved'],
+    ['No clinical validation', 'Clinically validated'],
+    ['one fictional handbook', 'all customer handbooks']
+  ]) {
+    const invalid = html.replaceAll(original, replacement);
+    assert.notEqual(invalid, html);
+    assert.throws(() => validateSelectedWork(invalid), assert.AssertionError);
+  }
+});
+
+test('homepage evidence links resolve to the approved prerendered destinations', () => {
+  const home = output('/');
+  for (const id of ['selected-work', 'explore-by-role', 'engineering-decisions', 'my-path', 'field-notes', 'contact']) {
+    assert.equal(home.split(`id="${id}"`).length, 2, id);
+  }
+  for (const href of [
+    '/engineering#staging-lifecycle', '/engineering#system-evidence', '/engineering#triageai-iam-verification',
+    '/case-studies/triageai#model-evaluation-and-calibration',
+    '/case-studies/product-finder-ai-agent#how-a-search-works',
+    '/case-studies/policygpt-enterprise#unsupported-answer-safety',
+    '/case-studies/regimpact-ai#verified-local-walkthrough'
+  ]) {
+    const [path, id] = href.split('#');
+    assert(home.includes(`href="${href}"`), href);
+    assert.equal(output(path).split(`id="${id}"`).length, 2, href);
+  }
+});
+
+test('static studies include diagram styles without adding them to the homepage', () => {
+  const styles = route => [...output(route).matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)]
+    .map(([, href]) => readFileSync('dist' + href, 'utf8')).join('\n');
+  for (const { caseStudyUrl } of projects) assert.match(styles(caseStudyUrl), /\.arch-graph\b/);
+  assert.doesNotMatch(styles('/'), /\.arch-graph\b/);
+});
+
+test('architecture connectors and compact destinations agree for every study', () => {
+  for (const { title, caseStudyUrl } of projects) {
+    const { nodes, edges } = Object.values(maps).find(map => map.title === title);
+    const labels = new Map(nodes.map(([slot, , label]) => [slot, label]));
+    assert.equal(labels.size, nodes.length, title);
+    const page = output(caseStudyUrl);
+    const graph = page.split(`aria-label="${title} system architecture">`)[1].split('</figure>')[0];
+    assert.equal(graph.match(/data-slot="/g)?.length, nodes.length, title);
+    assert.equal(graph.match(/data-from="/g)?.length, edges.length, title);
+    for (const [from, to, label, verb] of edges) {
+      assert(labels.has(from) && labels.has(to) && from !== to && label && verb, title);
+      assert(graph.includes(`data-from="${from}" data-to="${to}"`), title);
+      const source = graph.split(`data-slot="${from}"`)[1].split('data-slot="')[0];
+      assert(source.includes(`data-to="${to}"`) && source.includes(`<b>${labels.get(to)}</b>`), title);
+    }
+  }
+});
+
+test('study stacks use labelled groups without duplicate chips or a second skills list', () => {
+  for (const { caseStudyUrl } of projects) {
+    const html = output(caseStudyUrl);
+    assert.equal(html.split('id="technology-stack"').length, 2, caseStudyUrl);
+    const stack = html.split('id="technology-stack"')[1].split('<h2')[0];
+    const groups = [...stack.matchAll(/<dt\b[^>]*>([^<]+)<\/dt><dd\b[^>]*>(.*?)<\/dd>/gs)];
+    assert(groups.length >= 5 && groups.every(group => group[2].includes('<span ')), caseStudyUrl);
+    const chips = groups.flatMap(group => [...group[2].matchAll(/<span\b[^>]*>([^<]+)<\/span>/g)].map(m => m[1]));
+    assert.equal(new Set(chips).size, chips.length, caseStudyUrl);
+    assert.doesNotMatch(html, /Primary skills demonstrated/);
+  }
+});
+
+test('TriageAI retains its corrected capstone evidence in a closed native disclosure', () => {
+  const page = output('/case-studies/triageai');
+  const disclosure = page.match(/<details class="arch-original capstone-original">.*?<\/details>/s)?.[0];
+  assert.match(disclosure, /<summary>Original capstone architecture/);
+  assert.match(disclosure, /ESI 1\/2.*triggered safety rule sets ESI 2/s);
+  assert.match(disclosure, /aria-label="Expand TriageAI design diagram".*13-system-architecture\.png/s);
+  assert(page.indexOf('TriageAI system architecture') < page.indexOf(disclosure));
+});
+
 test('the same scoped result reaches both selectors, role, dialog and generated MDX', () => {
   const { passed } = snapshots.holdout;
   const policy = projects.find(p => p.slug === 'policygpt');

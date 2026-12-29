@@ -29,7 +29,26 @@ export function MetricCard({ label, value, note }) {
   );
 }
 
-export function TechStackBlock({ items = [] }) {
+export function TechStackBlock({ items = [], groups }) {
+  if (groups) {
+    return (
+      <dl className="study-stack divide-y divide-line rounded-panel border border-line bg-[rgb(var(--surface-rgb)/0.65)] px-4 sm:px-5">
+        {groups.map(([category, technologies]) => (
+          <div key={category} className="grid items-center gap-1.5 py-2.5 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:gap-4">
+            <dt className="font-mono text-xs font-medium tracking-wide text-accent">{category}</dt>
+            <dd className="flex min-w-0 flex-wrap gap-1.5 [&>span]:px-2 [&>span]:text-xs">
+              {technologies.map((technology) => (
+                <TechChip key={technology} className="max-w-full [overflow-wrap:anywhere]">
+                  {technology}
+                </TechChip>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
   return (
     <div className="my-7 flex flex-wrap gap-2">
       {items.map((item) => <TechChip key={item}>{item}</TechChip>)}

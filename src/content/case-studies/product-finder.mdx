@@ -1,5 +1,6 @@
+import { Architecture } from '../../components/ui/Architecture.jsx';
 import { walkthrough } from '../../data/projectEvidence.js';
-import { VisualFlow, CaseStudyHero, EvidenceLink } from '../../components/mdx/MDXComponents.jsx';
+import { VisualFlow, CaseStudyHero, EvidenceLink, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
 <CaseStudyHero
   label="Applied AI · Tool Calling"
@@ -19,16 +20,28 @@ import { VisualFlow, CaseStudyHero, EvidenceLink } from '../../components/mdx/MD
 
 A shopper should be able to change a size without losing a price limit. I separated interpretation from filtering. React sends the latest message and active filters to FastAPI. A single Google ADK agent uses Gemini to propose structured changes. Python validates the merged filters before searching the catalogue. The product cards come from that search.
 
+<Architecture project="finder">
 <VisualFlow title="Agent Workflow" steps={[
   { title: 'Capture the turn', description: 'React sends the latest message and active filters to FastAPI on Cloud Run.' },
   { title: 'Interpret the change', description: 'Gemini and Google ADK propose a structured filter patch.' },
   { title: 'Validate and search', description: 'Python applies the patch and checks each catalogue item against the filters.' },
   { title: 'Present matches', description: 'React renders product cards, applied filters, and any budget offer.' }
 ]} />
+</Architecture>
 
 The four fixed catalogue examples use explicit browser-side filters. The conversational walkthrough invokes Gemini. When removing colour, the UI checks that the other filters survive the change. If the model alters another filter, the UI retries once and retains the previous search if the retry also fails.
 
 An omitted field keeps its previous value. An explicit clear removes one constraint, while reset starts a fresh search. The original catalogue has 13 products. The walkthrough uses a separate fictional jacket catalogue with an inclusive price cap.
+
+## Technology stack
+
+<TechStackBlock groups={[
+  ["Search UI", ["React", "Vite"]],
+  ["Agent", ["Google ADK", "Gemini"]],
+  ["Catalogue API", ["Python", "FastAPI", "Pydantic"]],
+  ["Hosted walkthrough", ["Netlify", "Cloud Run"]],
+  ["Build & test", ["Docker", "GitHub Actions", "unittest"]],
+]} />
 
 ## Walkthrough and verification
 

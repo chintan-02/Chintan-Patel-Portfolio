@@ -1,3 +1,4 @@
+import { Architecture } from '../../components/ui/Architecture.jsx';
 import { staging } from '../../data/projectEvidence.js';
 import { VisualFlow, CaseStudyHero, MetricCard, StatusBadges, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -15,7 +16,15 @@ import { Button } from '../../components/ui/Button.jsx';
   ]}
 />
 
-<TechStackBlock items={["Python 3.12", "FastAPI", "Next.js", "TypeScript", "PostgreSQL", "pgvector", "Redis", "Dramatiq", "Azure Container Apps", "Blob Storage", "Key Vault", "Bicep", "GitHub Actions", "Docker"]} />
+## Technology stack
+
+<TechStackBlock groups={[
+  ["Reviewer UI", ["Next.js", "TypeScript"]],
+  ["API & workers", ["Python 3.12", "FastAPI", "Dramatiq", "Redis"]],
+  ["Section search", ["PostgreSQL", "pgvector"]],
+  ["Azure staging", ["Azure Container Apps", "Blob Storage", "Key Vault"]],
+  ["Release tooling", ["Bicep", "Docker", "GitHub Actions"]],
+]} />
 
 ## Problem
 
@@ -63,6 +72,7 @@ The read-only screen shows what a Viewer sees. The [authenticated API test](http
 
 RegImpact is a modular monolith with independently executed web, API, worker, dispatcher, scheduler, and migration workloads. The verified v0.5.0 release used five Container Apps; the current staging design keeps API, web, and worker as apps while dispatcher and scheduler run as bounded scheduled Container Apps Jobs.
 
+<Architecture project="regimpact">
 <VisualFlow presentation="components" steps={[
   { title: "Next.js analyst console", description: "Reviewer-facing workflows and protected operational views" },
   { title: "FastAPI service", description: "Typed APIs, domain logic, policy gates, authentication, and workflow state" },
@@ -72,6 +82,7 @@ RegImpact is a modular monolith with independently executed web, API, worker, di
   { title: "Scheduled control-plane jobs", description: "Dispatcher and source scheduler run as bounded Container Apps Jobs instead of idle 24/7 containers" },
   { title: "Application Insights + Log Analytics", description: "Structured operational telemetry and trace correlation" }
 ]} />
+</Architecture>
 
 The scheduler claims sources due for a check. PostgreSQL records the work and a pending event in one transaction. A dispatcher publishes that event to Redis for a Dramatiq worker. If the queue is unavailable after commit, the dispatcher can retry from the durable outbox. A lease limits which worker can finish an ingestion job. Failed or dead-lettered jobs can be replayed.
 

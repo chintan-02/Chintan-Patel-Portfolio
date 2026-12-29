@@ -1,3 +1,4 @@
+import { Architecture } from '../../components/ui/Architecture.jsx';
 import { checker } from '../../data/projectEvidence.js';
 import { VisualFlow, CaseStudyHero, MetricCard, ScreenshotGallery, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
@@ -30,7 +31,15 @@ Keyword overlap can show that a resume mentions a tool. It gives a candidate lit
 
 I connected the Next.js fit map to FastAPI so the candidate can inspect the source lines behind a match, edit a draft and check it again. Only the candidate can approve the wording. The application does not rank applicants.
 
-<TechStackBlock items={["Python", "FastAPI", "Pydantic", "Next.js", "React", "TypeScript", "Tailwind CSS", "Claude API", "Cloud Run", "Vercel", "Secret Manager", "GitHub Actions", "pytest"]} />
+## Technology stack
+
+<TechStackBlock groups={[
+  ["Fit map UI", ["Next.js", "React", "TypeScript", "Tailwind CSS"]],
+  ["Matching API", ["Python", "FastAPI", "Pydantic"]],
+  ["Optional drafting", ["Claude API"]],
+  ["Documented hosting", ["Vercel", "Cloud Run", "Secret Manager"]],
+  ["Build & test", ["GitHub Actions", "pytest"]],
+]} />
 
 ## How it works
 
@@ -49,12 +58,14 @@ I connected the Next.js fit map to FastAPI so the candidate can inspect the sour
 
 <h2 id="architecture" tabIndex={-1}>Evidence matching and drafting</h2>
 
+<Architecture project="resumeiq">
 <VisualFlow title="Data Flow" steps={[
   { title: 'Receive the request', description: 'Next.js on Vercel forwards size-capped, rate-limited requests through its own backend routes to FastAPI on Cloud Run.' },
   { title: 'Extract and mask', description: 'Requirements come from the posting with instruction-like lines removed and reported. Resume text is read in memory and contact details are masked.' },
   { title: 'Match with rules', description: 'Each requirement is matched to document spans with exact offsets and graded from awareness to ownership. No model is called.' },
   { title: 'Draft and check', description: 'Optional Claude drafting sees only the masked requirement and cited lines. A failed check can trigger one retry and then a rule-based draft. The candidate reviews the result.' }
 ]} />
+</Architecture>
 
 The checker compares a draft with the cited lines. It flags unsupported tools, numbers, responsibilities and claims of ownership. For example, “contributed to deployment” cannot justify “led deployment.” A passing check only enables human approval.
 

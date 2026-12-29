@@ -3,8 +3,10 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { projects } from '../src/data/projects.js';
 import { metadataForPath, pageTags } from '../src/data/routeMetadata.js';
 import { PRERENDER_ROUTES as routes } from './case-study-metadata.mjs';
+import { validateSelectedWork } from './validate-content.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const shell = await readFile('dist/index.html', 'utf8');
@@ -16,6 +18,14 @@ const pageStyles = new Map([
   ['/', manifest['src/pages/Home.jsx'].css],
   ['/projects', manifest['src/pages/Projects.jsx'].css]
 ]);
+// Vite extracts the diagrams into a shared chunk. Include its CSS before hydration
+// on the studies that import it, without adding it to the application shell.
+for (const { study, caseStudyUrl } of projects) {
+  const entry = manifest[`src/content/case-studies/${study}.mdx`];
+  const imports = (entry.imports ?? []).filter(key => key !== 'index.html');
+  const styles = [entry, ...imports.map(key => manifest[key])].flatMap(chunk => chunk.css ?? []);
+  pageStyles.set(caseStudyUrl, [...new Set(styles)]);
+}
 
 try {
   await build({ build: { ssr: 'src/entry-server.jsx', outDir: serverDirectory, emptyOutDir: true, minify: false } });
@@ -42,8 +52,7 @@ try {
     assert.equal((page.match(/<title>/g) ?? []).length, 1, `${route}: duplicate titles`);
     if (route === '/') {
       assert(page.includes('explore-by-role') && page.includes('id="selected-work"'));
-      assert(page.includes('70.37%') && page.includes('54.70%') && page.includes('model card reports different values'));
-      assert.equal((html.match(/class="combined-project /g) ?? []).length, 3);
+      validateSelectedWork(html);
     }
     if (route === '/projects') {
       assert(html.includes('id="engineering-portfolio-map"') && html.includes('id="roadmap"'));
@@ -53,7 +62,10 @@ try {
     if (route === '/case-studies/regimpact-ai') {
       assert(html.includes('id="verified-local-walkthrough"'), 'Missing Engineering walkthrough destination');
     }
-    if (route === '/case-studies/triageai') assert(page.includes('70.37%') && page.includes('54.70%'));
+    if (route === '/case-studies/triageai') {
+      assert(page.includes('70.37%') && page.includes('54.70%'));
+      assert(html.includes('model card') && html.includes('earlier experiment') && html.includes('Where the API can differ.'));
+    }
     if (route.startsWith('/writing/')) assert(page.includes('TechArticle') && page.includes('prose-ai'));
     if (route === '/writing/regimpact-human-ai-evaluation') {
       assert(page.includes('When AI Labels Aren’t Ground Truth'));

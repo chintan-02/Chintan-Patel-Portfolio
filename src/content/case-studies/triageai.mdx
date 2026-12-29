@@ -1,3 +1,5 @@
+import { Architecture } from '../../components/ui/Architecture.jsx';
+import { ChevronDown } from 'lucide-react';
 import { registry } from '../../data/projectEvidence.js';
 import { EvidenceLink, CaseStudyHero, ExpandableImage, MetricCard, ProductWalkthrough, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
@@ -32,7 +34,15 @@ A missing intake field can change a routing suggestion. Our SAIT capstone lets a
 
 After confirmation, the backend builds the model input and scores ESI 3, 4 and 5. Separate rules can escalate the suggestion to ESI 2. Routing uses that resulting level. A clinician can accept it, override it with a reason or leave it for further review. The demo uses synthetic inputs and has no clinical validation.
 
-<TechStackBlock items={["Python", "FastAPI", "React", "TypeScript", "LightGBM", "PostgreSQL", "Alembic", "Cloud Run", "GCS", "Docker", "pytest"]} />
+## Technology stack
+
+<TechStackBlock groups={[
+  ["Clinician UI", ["React", "TypeScript"]],
+  ["Inference API", ["Python", "FastAPI", "LightGBM"]],
+  ["Assessments", ["PostgreSQL", "Alembic"]],
+  ["Demo release", ["Netlify", "Cloud Run", "Cloud Storage (GCS)"]],
+  ["Build & test", ["Docker", "pytest"]],
+]} />
 
 ## Product walkthrough
 
@@ -58,9 +68,16 @@ The curve shows that raw probabilities should not be read as calibrated clinical
 
 ## Architecture, review, and safety
 
+<Architecture project="triageai" />
+
+<details className="arch-original capstone-original">
+  <summary>Original capstone architecture <ChevronDown aria-hidden="true" size={17} /></summary>
+
 This earlier design diagram includes optional speech input and a proposed escalation path labelled “ESI 1/2”. In the reviewed demo, a triggered safety rule sets ESI 2. The cloud release used PostgreSQL.
 
 <ExpandableImage src="/images/case-studies/triageai/13-system-architecture.png" alt="Earlier design showing intake confirmation, prediction, safety checks, clinician review, audit history and PDF reporting" label="TriageAI design diagram" imageClassName="h-auto w-full bg-white" />
+
+</details>
 
 FastAPI and PostgreSQL own assessments, predictions, reviews, audit events, and official reports. The browser is not the source of truth. Reviewed extraction metadata preserves supported fields and evidence without storing raw note text in the NLP audit payload. The NLP layer does not infer diagnoses, treatments, or ESI decisions.
 

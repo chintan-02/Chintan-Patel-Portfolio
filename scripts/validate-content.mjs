@@ -15,6 +15,43 @@ function unique(items, field) {
   assert.equal(new Set(values).size, values.length, 'duplicate ' + field);
 }
 
+// Check the rendered articles in isolation. The same projects also appear in role evidence.
+export function validateSelectedWork(html) {
+  const section = html.match(/<section\b[^>]*id="selected-work"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert(section, 'missing Selected Work section');
+  const cards = [...section.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/g)];
+  const selection = selectedProjects(projects);
+  assert.deepEqual(selection.map(p => p.slug), ['regimpact-ai', 'triageai', 'policygpt']);
+  assert.equal(cards.length, selection.length, 'incorrect Selected Work count');
+
+  const { passed, declined } = snapshots.holdout;
+  const qualifications = {
+    'regimpact-ai': ['Authorized humans decide.', 'Sample regulatory deadline', 'synthetic walkthrough',
+      'recorded locally', 'Azure staging', 'token-overlap rule'],
+    triageai: ['SAIT team', 'LightGBM', 'Separate safety rules', 'ESI 2', 'Clinicians can override',
+      'Educational use only', 'No clinical validation', 'Use synthetic data', 'availability is unverified'],
+    policygpt: [passed + ' local holdout cases', declined + ' unsupported questions',
+      'one fictional handbook', 'Enterprise performance is unverified']
+  };
+  selection.forEach(({ slug, title, homepage, homepageVisual, caseStudyUrl, githubUrl }, index) => {
+    const [, attributes, body] = cards[index];
+    const layout = index === 0 ? 'showcase-lead' : 'showcase-pair';
+    assert(attributes.includes(`class="${layout}"`), `incorrect hierarchy for ${slug}`);
+    const heading = body.indexOf(`<h3>${title}</h3>`);
+    assert(heading >= 0 && heading < body.indexOf('<img '), `missing or misplaced title for ${slug}`);
+    assert(body.includes(`src="${homepageVisual.src}"`), `incorrect capture for ${slug}`);
+    for (const url of [caseStudyUrl, githubUrl]) assert(body.includes(`href="${url}"`), `missing ${url}`);
+    const text = body.replace(/<[^>]*>/g, '');
+    for (const fact of [homepage.status, ...qualifications[slug]]) {
+      assert(text.includes(fact), `${slug} missing ${fact}`);
+    }
+    if (slug === 'regimpact-ai') {
+      assert(text.includes('Sample regulatory deadline ' + homepage.metrics[0].value), 'unqualified sample deadline');
+      assert(body.includes('href="/engineering#staging-lifecycle"'), 'missing staging evidence');
+    }
+  });
+}
+
 // The MDX directories and data collections are publication allowlists. Drafts live outside them.
 export function validateContent({
   studies = projects, upcoming = roadmap, articles = writingItems, groups = areas,
