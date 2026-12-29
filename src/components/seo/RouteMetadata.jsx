@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { metadataForPath } from '../../data/routeMetadata.js';
 import { PageMeta } from './PageMeta.jsx';
 
 export function RouteMetadata() {
   const { pathname } = useLocation();
-  return <PageMeta {...metadataForPath(pathname)} />;
+  const metadata = useMemo(() => metadataForPath(pathname), [pathname]);
+  return <PageMeta metadata={metadata} />;
 }

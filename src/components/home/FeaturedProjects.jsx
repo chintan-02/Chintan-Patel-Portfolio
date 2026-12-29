@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { ResponsiveImage } from '../ui/ResponsiveImage.jsx';
-import { projects } from '../../data/projects.js';
+import { projects, selectedProjects } from '../../data/projects.js';
 // The full Work catalog uses the independent featured flag and order.
-const entries = projects.filter((p) => p.homepage?.order).sort((a, b) => a.homepage.order - b.homepage.order);
+const entries = selectedProjects(projects);
 export function FeaturedProjects() {
   return (
     <section id="selected-work" className="folio-section combined-work">
@@ -44,8 +44,8 @@ export function FeaturedProjects() {
                       />
                     </div>
                     <p className="capture-note">
-                      {index === 0 ? 'Local walkthrough' : 'Product capture'}
-                      <span>{index === 0 ? 'Synthetic data' : item.status}</span>
+                      {item.capture ?? 'Product capture'}
+                      <span>{item.captureScope ?? item.status}</span>
                     </p>
                   </Link>
                 </div>

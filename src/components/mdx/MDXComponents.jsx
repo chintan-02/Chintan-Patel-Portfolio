@@ -80,12 +80,12 @@ export function ClaimBoundary({ verified = [], notClaimed = [] }) {
   );
 }
 
-export function ResponsiveTable({ children, ...props }) {
+export function ResponsiveTable({ children, tableLabel, ...props }) {
   return (
     <div
       className="mdx-table-shell"
       role="region"
-      aria-label="Scrollable data table"
+      aria-label={tableLabel}
       tabIndex={0}
     >
       <table {...props}>{children}</table>
@@ -115,7 +115,7 @@ export function CaseStudyHero({
         </p>
       )}
       {badges.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2" aria-label="Project release and status">
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Project release and status">
           {badges.map((badge) => (
             <span
               key={badge}
@@ -187,6 +187,7 @@ export const mdxComponents = {
     );
   },
   table: ResponsiveTable,
+  pre: (props) => <pre {...props} tabIndex={0} />,
   MetricCard,
   EvaluationScorecard,
   ClaimBoundary,

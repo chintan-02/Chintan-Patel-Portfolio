@@ -1,6 +1,9 @@
+import { checker, holdout, registry, walkthrough } from './projectEvidence.js';
 export const projects = [
   {
     slug: 'regimpact-ai',
+    study: 'regimpact',
+    maturity: 'study',
     writingUrl: '/writing/regimpact-azure-deployment',
     category: 'Regulatory AI · AI Systems Engineering',
     title: 'RegImpact AI',
@@ -15,6 +18,8 @@ export const projects = [
     },
     homepage: {
       order: 1,
+      capture: 'Local walkthrough',
+      captureScope: 'Synthetic data',
       category: 'Regulatory intelligence',
       subtitle: 'Which controls need a second look when a rule changes?',
       description: 'I built the FastAPI services and Next.js review interface that connect a changed clause to its source, a proposed control and an analyst’s decision.',
@@ -102,16 +107,18 @@ export const projects = [
     liveUrl: null,
     githubUrl: 'https://github.com/chintan-02/regimpact-ai',
     releaseUrl: 'https://github.com/chintan-02/regimpact-ai/releases/tag/v0.5.0',
-    caseStudyUrl: '/case-studies/regimpact-ai',
     seo: {
       title: 'RegImpact AI | Regulatory Change & Controls Assurance Case Study',
-      description:
-        'RegImpact AI is an evidence-linked regulatory intelligence platform with hybrid retrieval, human approval, asynchronous processing, infrastructure as code, verified Azure release evidence, and cost-aware ephemeral staging.'
+      description: 'RegImpact AI case study covering evidence-linked regulatory change detection, hybrid retrieval, control mapping, human approval, asynchronous processing, observability, infrastructure as code, and a verified Azure staging release.',
+      imageAlt: 'RegImpact AI regulatory change and controls assurance engineering case study'
     },
+    caseStudyUrl: '/case-studies/regimpact-ai',
     accent: 'from-amber-400 to-cyan-400'
   },
   {
     slug: 'triageai',
+    study: 'triageai',
+    maturity: 'study',
     writingUrl: '/writing/lightgbm-vs-xgboost',
     category: 'Healthcare AI',
     title: 'TriageAI',
@@ -120,7 +127,7 @@ export const projects = [
     featured: true,
     featuredOrder: 2,
     proofHighlight: {
-      value: '0.68%',
+      value: registry.downgrade,
       label: 'ESI 3 → 5 under-triage · lower is better',
       detail: 'Share of true ESI 3 test cases predicted as ESI 5'
     },
@@ -133,11 +140,11 @@ export const projects = [
       scope: 'Offline registry test. The model card reports different values. This educational project has no clinical validation.',
       metrics: [
         {
-          value: '70.37%',
+          value: registry.macroF1,
           label: 'Macro F1 · ESI 3/4/5'
         },
         {
-          value: '54.70%',
+          value: registry.esi5F1,
           label: 'ESI 5 F1 · weakest class'
         }
       ],
@@ -161,7 +168,7 @@ export const projects = [
     contribution:
       'Built the evaluated ML and review-first React/FastAPI workflow, then deployed authenticated private workspaces on Cloud Run with PostgreSQL migrations, private PDF storage, bounded demo cleanup, and verified operational alerts.',
     outcome:
-      'Evaluated the final LightGBM V2 workflow on the ESI 3/4/5 scope with 78.32% accuracy, 70.37% Macro F1, 54.70% ESI 5 F1, and a 0.68% unsafe ESI 3-to-5 downgrade rate.',
+      `Evaluated the final LightGBM V2 workflow on the ESI 3/4/5 scope with 78.32% accuracy, ${registry.macroF1} Macro F1, ${registry.esi5F1} ESI 5 F1, and a ${registry.downgrade} unsafe ESI 3-to-5 downgrade rate.`,
     stack: [
       'Python',
       'FastAPI',
@@ -198,8 +205,8 @@ export const projects = [
     metrics: [
       { value: '78.32%', label: 'Accuracy' },
       { value: '70.4%', label: 'Macro F1 · ESI 3/4/5 test set' },
-      { value: '54.70%', label: 'ESI 5 F1' },
-      { value: '0.68%', label: 'ESI 3 → 5 under-triage · lower is better' }
+      { value: registry.esi5F1, label: 'ESI 5 F1' },
+      { value: registry.downgrade, label: 'ESI 3 → 5 under-triage · lower is better' }
     ],
     screenshots: [
       {
@@ -235,16 +242,22 @@ export const projects = [
     ],
     liveUrl: 'https://triageai-chintan-staging.netlify.app/',
     githubUrl: 'https://github.com/chintan-02/triageai-esi-care-routing',
-    caseStudyUrl: '/case-studies/triageai',
     seo: {
-      title: 'TriageAI | Live Cloud ML Decision-Support Demo',
-      description: 'Review-first LightGBM workflow deployed with React, FastAPI, Cloud Run, PostgreSQL, authenticated workspaces, private PDF reports and verified operational alerts.',
-      image: '/images/case-studies/triageai/05-prediction-result.png'
+      title: 'TriageAI — Clinical Intake & ESI Care Routing | Chintan Patel',
+      description: 'Educational ML demo with a 273-feature LightGBM model, review-first clinical NLP, Cloud Run, PostgreSQL, private PDF reports, workspace isolation and verified operational alerts.',
+      imageAlt: 'TriageAI clinical intake command center and review-first ESI care-routing workflow',
+      image: '/images/case-studies/triageai/01-command-center.png',
+      width: 2944,
+      height: 1428,
+      type: 'image/png'
     },
+    caseStudyUrl: '/case-studies/triageai',
     accent: 'from-amber-400 to-orange-500'
   },
   {
     slug: 'policygpt',
+    study: 'policygpt',
+    maturity: 'study',
     writingUrl: '/writing/rag-evaluation-beyond-demo',
     category: 'GenAI · RAG · AI Systems Engineering',
     title: 'PolicyGPT Enterprise',
@@ -266,7 +279,7 @@ export const projects = [
       scope: 'The holdout uses a fictional handbook. The test count describes software coverage, separate from answer quality.',
       metrics: [
         {
-          value: '23/24',
+          value: holdout.passed,
           label: 'Local holdout cases passed'
         },
         {
@@ -294,7 +307,7 @@ export const projects = [
     contribution:
       'Built the ingestion architecture, evidence API, retrieval and evidence-gating logic, answerability diagnostics, Next.js console, PostgreSQL document lifecycle, controlled evaluation workflow, and release-like Docker Compose environment.',
     outcome:
-      'Passed 23 of 24 local holdout cases, with 4 of 4 correct refusals and zero request errors.',
+      `Passed ${holdout.passed.replace('/', ' of ')} local holdout cases, with ${holdout.declined.replace('/', ' of ')} correct refusals and zero request errors.`,
     stack: [
       'Next.js',
       'React',
@@ -319,13 +332,13 @@ export const projects = [
     ],
     metrics: [
       { value: 'Docker Compose', label: 'Verified local release' },
-      { value: '23/24', label: 'Final holdout cases passed' },
+      { value: holdout.passed, label: 'Final holdout cases passed' },
       { value: '230', label: 'Backend tests' },
       { value: '128', label: 'Frontend tests' }
     ],
     proofStrip: [
       'Docker Compose',
-      '23/24 holdout cases passed',
+      `${holdout.passed} holdout cases passed`,
       '230 backend tests',
       '128 frontend tests'
     ],
@@ -370,17 +383,22 @@ export const projects = [
     liveUrl: null,
     githubUrl: 'https://github.com/chintan-02/policygpt-enterprise',
     releaseUrl: 'https://github.com/chintan-02/policygpt-enterprise/releases/tag/v0.3.0',
-    caseStudyUrl: '/case-studies/policygpt-enterprise',
     seo: {
       title: 'PolicyGPT Enterprise | Evidence-Gated Policy RAG Case Study',
-      description:
-        'PolicyGPT Enterprise is a production-style policy RAG system with FastAPI, Next.js, ChromaDB, PostgreSQL, citations, confidence scoring, evaluation and Docker Compose.',
-      image: '/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png'
+      description: 'Production-style policy RAG case study with FastAPI, Next.js, PostgreSQL, ChromaDB, evidence gating, page-level citations, confidence diagnostics, controlled evaluation, and Docker Compose.',
+      imageAlt: 'PolicyGPT Enterprise evidence-backed policy answer with confidence diagnostics and page-level citations',
+      image: '/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png',
+      width: 1600,
+      height: 815,
+      type: 'image/png'
     },
+    caseStudyUrl: '/case-studies/policygpt-enterprise',
     accent: 'from-amber-400 to-violet-400'
   },
   {
     slug: 'product-finder-ai-agent',
+    study: 'product-finder',
+    maturity: 'study',
     category: 'AI Agents',
     title: 'Product Finder AI Agent',
     subtitle: 'Grounded Product Search with Deterministic Tools',
@@ -407,7 +425,7 @@ export const projects = [
     contribution:
       'Built a single Google ADK agent for intent interpretation while keeping authoritative category and price filtering in deterministic Python services exposed through FastAPI.',
     outcome:
-      'Deployed the containerized backend to Google Cloud Run and the React frontend to Netlify, with the Gemini key stored in Google Secret Manager and a hosted evaluation that passed 5 of 5 scripted conversations across 25 turns.',
+      `Deployed the containerized backend to Google Cloud Run and the React frontend to Netlify, with the Gemini key stored in Google Secret Manager and a hosted evaluation that passed ${walkthrough.conversations.replace('/', ' of ')} scripted conversations across 25 turns.`,
     stack: [
       'Google ADK',
       'Gemini',
@@ -432,11 +450,22 @@ export const projects = [
     ],
     githubUrl: 'https://github.com/chintan-02/product-finder-adk-agent',
     liveUrl: 'https://product-finder-adk-chintan.netlify.app/',
+    seo: {
+      title: 'Product Finder AI Agent | Chintan Patel',
+      description: 'A conversational catalogue search with Google ADK, Gemini, validated filter updates, FastAPI, and a verified Cloud Run walkthrough.',
+      imageAlt: 'Product Finder search interface and example queries',
+      image: '/images/case-studies/product-finder/search-home.webp',
+      width: 1280,
+      height: 710,
+      type: 'image/webp'
+    },
     caseStudyUrl: '/case-studies/product-finder-ai-agent',
     accent: 'from-amber-400 to-orange-400'
   },
   {
     slug: 'resumeiq',
+    study: 'resumeiq',
+    maturity: 'study',
     category: 'NLP / Resume Intelligence',
     title: 'ResumeIQ',
     subtitle: 'Evidence-Grounded Resume Tailoring',
@@ -446,7 +475,7 @@ export const projects = [
     homepage: {
       metrics: [
         { value: '0.77', label: 'Matcher macro-F1 · synthetic holdout' },
-        { value: '20/20', label: 'Overstated drafts blocked · synthetic holdout' }
+        { value: checker.blocked, label: 'Overstated drafts blocked · synthetic holdout' }
       ],
       stack: ['Next.js', 'FastAPI', 'Python', 'Cloud Run', 'Vercel'],
       scope: 'Candidate decision support evaluated on synthetic data.'
@@ -458,23 +487,40 @@ export const projects = [
       caption: 'ResumeIQ explains how strongly the cited resume passage supports each requirement.'
     },
     description: 'Maps job requirements to exact resume passages, grades evidence strength, and checks drafted bullets for unsupported claims.',
-    cardScope: 'Checker v3 wrongly blocked 3/20 honest drafts. The synthetic test cases were AI-drafted and may share the same assistant’s biases.',
+    cardScope: `Checker v3 wrongly blocked ${checker.falsePositives} honest drafts. The synthetic test cases were AI-drafted and may share the same assistant’s biases.`,
     problem: 'Keyword overlap obscures weak evidence, and generated rewrites can exaggerate what a candidate did.',
     contribution: 'Built evidence matching, document parsing, optional Claude drafting, deterministic claim checks, and a Next.js workflow backed by FastAPI.',
-    outcome: 'Matcher v3 scored 0.77 macro-F1 on 34 synthetic held-out cases. Checker v3 blocked 20/20 overstated drafts and wrongly blocked 3/20 honest drafts on its holdout. In a live model run, an AI audit found no clearly overstated final bullet, while new synonyms still caused false alarms.',
+    outcome: `Matcher v3 scored 0.77 macro-F1 on 34 synthetic held-out cases. Checker v3 blocked ${checker.blocked} overstated drafts and wrongly blocked ${checker.falsePositives} honest drafts on its holdout. In a live model run, an AI audit found no clearly overstated final bullet, while new synonyms still caused false alarms.`,
     stack: ['Next.js', 'TypeScript', 'Python', 'FastAPI', 'Claude API', 'Cloud Run', 'Vercel', 'GitHub Actions'],
     features: ['PDF, DOCX & TXT parsing', 'Exact source citations', 'Evidence strength', 'Tailor plan', 'Edited-draft rechecks', 'Report export'],
     metrics: [
       { value: '0.77', label: 'Synthetic holdout macro-F1' },
-      { value: '20/20', label: 'Overstated drafts blocked on checker holdout' },
+      { value: checker.blocked, label: 'Overstated drafts blocked on checker holdout' },
       { value: '148 + 20', label: 'API and web tests passed' }
     ],
     liveUrl: 'https://resumeiq-chintan.vercel.app/demo',
     githubUrl: 'https://github.com/chintan-02/resumeiq',
+    seo: {
+      title: 'ResumeIQ — Evidence-Grounded Resume Tailoring | Chintan Patel',
+      description: 'ResumeIQ maps job requirements to exact evidence and checks drafted resume bullets for unsupported claims.',
+      imageAlt: 'ResumeIQ fit map and highlighted resume evidence',
+      image: '/images/case-studies/resumeiq/og-resumeiq.png',
+      width: 1200,
+      height: 630,
+      type: 'image/png'
+    },
     caseStudyUrl: '/case-studies/resumeiq',
     accent: 'from-amber-400 to-rose-400'
   }
 ];
+
+export function selectedProjects(records) {
+  return records.filter(p => p.homepage?.order).sort((a, b) => a.homepage.order - b.homepage.order);
+}
+
+export function catalogProjects(records) {
+  return records.filter(p => p.featured).sort((a, b) => a.featuredOrder - b.featuredOrder);
+}
 
 export const projectFilters = [
   'All',

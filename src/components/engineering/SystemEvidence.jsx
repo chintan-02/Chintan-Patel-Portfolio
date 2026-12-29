@@ -1,3 +1,4 @@
+import { registry } from '../../data/projectEvidence.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Monitor, Database, Server, Layers, ArrowRight, ArrowDown, ArrowUpRight } from 'lucide-react';
@@ -5,8 +6,6 @@ import { ExpandableImage } from '../ui/VisualProof.jsx';
 import { EvaluationScorecard } from '../mdx/MDXComponents.jsx';
 
 const repo = 'https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/';
-const registry =
-  'https://github.com/chintan-02/triageai-esi-care-routing/blob/8af95ea72bfe595c4b0789ef352556d84e661bec/model_registry/esi_345_lightgbm_v2/reports/lightgbm_v2_test_metrics.json';
 const trace = [
   [
     'Compare',
@@ -148,15 +147,15 @@ export function SystemEvidence() {
         </p>
         <EvaluationScorecard
           items={[
-            { label: 'Macro F1', value: '70.37%', detail: 'ESI 3, 4 and 5' },
-            { label: 'ESI 5 F1', value: '54.70%', detail: 'Weakest class' },
-            { label: 'ESI 3 → 5', value: '0.68%', detail: 'Of true ESI 3 cases' },
-            { label: 'ESI 3 → 5 count', value: '215', detail: 'Offline predictions' },
+            { label: 'Macro F1', value: registry.macroF1, detail: 'ESI 3, 4 and 5' },
+            { label: 'ESI 5 F1', value: registry.esi5F1, detail: 'Weakest class' },
+            { label: 'ESI 3 → 5', value: registry.downgrade, detail: 'Of true ESI 3 cases' },
+            { label: 'ESI 3 → 5 count', value: registry.count, detail: 'Offline predictions' },
           ]}
           note="LightGBM v2 registry · 8af95ea. The model card reports different values. Split and run reconciliation is pending. Educational use only, without clinical validation."
         />
         <div className="evidence-links">
-          <Source href={registry}>Inspect the registry</Source>
+          <Source href={registry.url}>Inspect the registry</Source>
           <Link className="engineering-link" to="/writing/lightgbm-vs-xgboost">
             Read the model comparison <ArrowRight size={15} />
           </Link>

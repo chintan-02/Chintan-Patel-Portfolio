@@ -95,20 +95,10 @@ function validateHead(html, expected, fields) {
   return markup;
 }
 
-// Validate only the final static contract. The six build-time overrides are
-// intentional inputs here, even where client-side metadata still differs.
 export function validateFinalPage(route, html) {
   const runtime = metadataForPath(route);
-  const expected = {
-    route,
-    robots: 'index, follow',
-    ogType: 'website',
-    imageType: 'image/jpeg',
-    imageAlt: runtime.title,
-    twitterCard: 'summary_large_image',
-    ...runtime,
-    ...CASE_STUDY_ROUTES.find(item => item.route === route)
-  };
+  const expected = { route, ...runtime };
+  assert.equal(runtime.robots, 'index, follow', 'public route must be indexable');
   const head = validateHead(html, expected, FINAL_FIELDS);
   const records = [...head.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .filter(match => parseAttributes(match[1]).type === 'application/ld+json')

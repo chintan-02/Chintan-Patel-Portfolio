@@ -6,13 +6,9 @@ import { projects } from '../data/projects.js';
 import { engineeringExample, operatorVerification } from '../data/engineering.js';
 import { NotFound } from './NotFound.jsx';
 
-const studies = {
-  'product-finder-ai-agent': lazy(() => import('../content/case-studies/product-finder.mdx')),
-  'regimpact-ai': lazy(() => import('../content/case-studies/regimpact.mdx')),
-  triageai: lazy(() => import('../content/case-studies/triageai.mdx')),
-  resumeiq: lazy(() => import('../content/case-studies/resumeiq.mdx')),
-  'policygpt-enterprise': lazy(() => import('../content/case-studies/policygpt.mdx'))
-};
+// Vite removes browser loaders from the server build. Only registered records can render.
+const loaders = import.meta.env.SSR ? {} : import.meta.glob('/src/content/case-studies/*.mdx');
+const lazyModules = Object.fromEntries(Object.entries(loaders).map(([path, load]) => [path, lazy(load)]));
 
 function ContentFallback() {
   return <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">Loading case study</p>;
@@ -40,7 +36,9 @@ export function CaseStudy({ studyModules }) {
     return <Navigate to="/case-studies/policygpt-enterprise" replace />;
   }
 
-  const Study = studyModules?.[slug] ?? studies[slug];
+  if (!project) return <NotFound />;
+  const path = `/src/content/case-studies/${project.study}.mdx`;
+  const Study = studyModules?.[path] ?? lazyModules[path];
 
   if (!Study) return <NotFound />;
 

@@ -12,19 +12,6 @@ const DEFAULT_IMAGE = {
   height: 630
 };
 
-const CASE_STUDY_IMAGES = {
-  '/case-studies/triageai': {
-    path: '/images/case-studies/triageai/01-command-center.png',
-    width: 2944,
-    height: 1428
-  },
-  '/case-studies/policygpt-enterprise': {
-    path: '/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png',
-    width: 1600,
-    height: 815
-  }
-};
-
 const HOME_DESCRIPTION =
   "Explore my AI projects for regulatory review, clinical intake, policy search, and product discovery. Built with Python, FastAPI, and React.";
 const PROJECTS_DESCRIPTION =
@@ -116,20 +103,13 @@ function homeStructuredData() {
 function caseStudyMetadata(project) {
   const canonicalPath = project.caseStudyUrl;
   const canonical = absoluteUrl(canonicalPath);
-  const selectedImage =
-    project.seo?.image
-      ? {
-          path: project.seo.image,
-          width: 1600,
-          height: 815
-        }
-      : CASE_STUDY_IMAGES[canonicalPath] ?? DEFAULT_IMAGE;
-  const image = imageMetadata(selectedImage);
-  const title = project.seo?.title ?? `${project.title} | ${project.subtitle}`;
-  const description = project.seo?.description ?? project.description;
+  const { title, description, imageAlt, image: path, width, height, type } = project.seo;
+  const image = imageMetadata(path ? { path, width, height } : DEFAULT_IMAGE);
 
   return {
     title,
+    imageAlt,
+    imageType: type ?? 'image/jpeg',
     description,
     canonical,
     ogType: 'article',
@@ -185,7 +165,7 @@ function articleMetadata(article) {
   };
 }
 
-export function metadataForPath(pathname) {
+function resolvePage(pathname) {
   const path = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
   const image = imageMetadata();
 
@@ -210,6 +190,7 @@ export function metadataForPath(pathname) {
     },
     '/engineering': {
       title: 'Engineering Decisions | Chintan Patel',
+      imageAlt: 'Chintan Patel — applied AI engineering and full-stack AI systems',
       description: 'Documented AI-assisted engineering: RegImpact code-review decisions and a TriageAI smoke test that exposed an incomplete authentication recommendation.'
     },
     '/writing': {
@@ -257,3 +238,30 @@ export function metadataForPath(pathname) {
   };
 }
 
+export function metadataForPath(pathname) {
+  const page = resolvePage(pathname);
+  return {
+    robots: 'index, follow',
+    ogType: 'website',
+    imageType: 'image/jpeg',
+    imageAlt: page.title,
+    twitterCard: 'summary_large_image',
+    ...page
+  };
+}
+
+// The prerenderer and browser must replace the same fields on every route.
+export function pageTags(page) {
+  return [
+    ['name', 'description', page.description], ['name', 'robots', page.robots],
+    ['property', 'og:site_name', 'Chintan Patel Portfolio'], ['property', 'og:locale', 'en_CA'],
+    ['property', 'og:title', page.title], ['property', 'og:description', page.description],
+    ['property', 'og:type', page.ogType], ['property', 'og:url', page.canonical],
+    ['property', 'og:image', page.image], ['property', 'og:image:width', page.imageWidth],
+    ['property', 'og:image:height', page.imageHeight], ['property', 'og:image:type', page.imageType],
+    ['property', 'og:image:alt', page.imageAlt],
+    ['name', 'twitter:card', page.twitterCard], ['name', 'twitter:title', page.title],
+    ['name', 'twitter:description', page.description], ['name', 'twitter:image', page.image],
+    ['name', 'twitter:image:alt', page.imageAlt]
+  ];
+}

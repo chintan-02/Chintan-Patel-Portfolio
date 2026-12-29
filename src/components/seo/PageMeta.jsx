@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
+import { pageTags } from '../../data/routeMetadata.js';
 
 function updateUniqueHeadElement({
   selector,
@@ -66,36 +67,12 @@ function updateCanonical(value) {
   });
 }
 
-export function PageMeta({
-  title,
-  description,
-  canonical,
-  ogType = 'website',
-  image,
-  imageWidth = 1200,
-  imageHeight = 630,
-  robots = 'index, follow',
-  structuredData = []
-}) {
-  const structuredDataSignature = JSON.stringify(structuredData);
-
-  useEffect(() => {
+export function PageMeta({ metadata }) {
+  useLayoutEffect(() => {
     const previousTitle = document.title;
     const restorers = [
-      updateMeta('name', 'description', description),
-      updateCanonical(canonical),
-      updateMeta('property', 'og:title', title),
-      updateMeta('property', 'og:description', description),
-      updateMeta('property', 'og:type', ogType),
-      updateMeta('property', 'og:url', canonical),
-      updateMeta('property', 'og:image', image),
-      updateMeta('property', 'og:image:width', String(imageWidth)),
-      updateMeta('property', 'og:image:height', String(imageHeight)),
-      updateMeta('name', 'twitter:card', 'summary_large_image'),
-      updateMeta('name', 'twitter:title', title),
-      updateMeta('name', 'twitter:description', description),
-      updateMeta('name', 'twitter:image', image),
-      updateMeta('name', 'robots', robots)
+      updateCanonical(metadata.canonical),
+      ...pageTags(metadata).map(([attribute, key, value]) => updateMeta(attribute, key, value))
     ];
 
     const previousJsonLd = Array.from(
@@ -107,7 +84,7 @@ export function PageMeta({
     }));
     previousJsonLd.forEach(({ node }) => node.remove());
 
-    const jsonLdScripts = JSON.parse(structuredDataSignature).map((entry) => {
+    const jsonLdScripts = metadata.structuredData.map((entry) => {
       const script = document.createElement('script');
       script.type = 'application/ld+json';
       script.dataset.pageMetaJsonLd = 'true';
@@ -116,7 +93,7 @@ export function PageMeta({
       return script;
     });
 
-    document.title = title;
+    document.title = metadata.title;
 
     return () => {
       document.title = previousTitle;
@@ -127,17 +104,7 @@ export function PageMeta({
       });
       restorers.reverse().forEach((restore) => restore());
     };
-  }, [
-    canonical,
-    description,
-    image,
-    imageHeight,
-    imageWidth,
-    ogType,
-    robots,
-    structuredDataSignature,
-    title
-  ]);
+  }, [metadata]);
 
   return null;
 }

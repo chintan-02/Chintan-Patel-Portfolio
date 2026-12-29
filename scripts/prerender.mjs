@@ -1,46 +1,39 @@
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
-import { metadataForPath } from '../src/data/routeMetadata.js';
-import { CASE_STUDY_ROUTES, PRERENDER_ROUTES as routes } from './case-study-metadata.mjs';
+import { metadataForPath, pageTags } from '../src/data/routeMetadata.js';
+import { PRERENDER_ROUTES as routes } from './case-study-metadata.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const shell = await readFile('dist/index.html', 'utf8');
 const serverDirectory = resolve('dist/.prerender');
 
+// Read Vite's client graph before the temporary server output replaces it.
+const manifest = JSON.parse(await readFile(resolve(serverDirectory, 'client.json'), 'utf8'));
+const pageStyles = new Map([
+  ['/', manifest['src/pages/Home.jsx'].css],
+  ['/projects', manifest['src/pages/Projects.jsx'].css]
+]);
+
 try {
   await build({ build: { ssr: 'src/entry-server.jsx', outDir: serverDirectory, emptyOutDir: true, minify: false } });
   const { render } = await import(pathToFileURL(resolve(serverDirectory, 'entry-server.js')));
-  // The homepage's lazy CSS must be present before hydration as well as after it.
-  const extraStyles = (await readdir('dist/assets')).filter(name => name.endsWith('.css') && !shell.includes(`/assets/${name}`));
   for (const route of new Set(routes)) {
-    const runtime = metadataForPath(route);
-    const metadata = { ...runtime, ...CASE_STUDY_ROUTES.find(item => item.route === route) };
+    const metadata = metadataForPath(route);
     const html = await render(route);
     assert(!html.includes('<script'), `${route}: unexpected streaming script`);
     assert(html.includes('<h1'), `${route}: missing primary heading`);
     assert(!html.includes('<!--$!-->') && !html.includes('<!--$?-->'), `${route}: unresolved server rendering boundary`);
-    const tags = [
-      ['name', 'description', metadata.description], ['name', 'robots', metadata.robots ?? 'index, follow'],
-      ['property', 'og:site_name', 'Chintan Patel Portfolio'], ['property', 'og:locale', 'en_CA'],
-      ['property', 'og:title', metadata.title], ['property', 'og:description', metadata.description],
-      ['property', 'og:type', metadata.ogType ?? 'website'], ['property', 'og:url', metadata.canonical],
-      ['property', 'og:image', metadata.image], ['property', 'og:image:width', metadata.imageWidth],
-      ['property', 'og:image:height', metadata.imageHeight], ['property', 'og:image:type', metadata.imageType ?? 'image/jpeg'],
-      ['property', 'og:image:alt', metadata.imageAlt ?? metadata.title],
-      ['name', 'twitter:card', 'summary_large_image'], ['name', 'twitter:title', metadata.title],
-      ['name', 'twitter:description', metadata.description], ['name', 'twitter:image', metadata.image],
-      ['name', 'twitter:image:alt', metadata.imageAlt ?? metadata.title]
-    ];
+    const tags = pageTags(metadata);
     let page = shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
       .replace(/<link\b[^>]*rel="canonical"[^>]*>/gi, '')
       .replace(/<meta\b[^>]*(?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi, '');
     const head = `<title>${escape(metadata.title)}</title>\n<link rel="canonical" href="${escape(metadata.canonical)}" />\n` +
       tags.map(([attribute, key, value]) => `<meta ${attribute}="${key}" content="${escape(value)}" />`).join('\n') +
-      runtime.structuredData.map(data => `<script type="application/ld+json" data-page-meta-json-ld="true">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`).join('\n') +
-      extraStyles.map(name => `<link rel="stylesheet" href="/assets/${name}" />`).join('\n') +
+      metadata.structuredData.map(data => `<script type="application/ld+json" data-page-meta-json-ld="true">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`).join('\n') +
+      (pageStyles.get(route) ?? []).map(name => `<link rel="stylesheet" href="/${name}" />`).join('\n') +
       '<noscript><style>.prerender-reveal{opacity:1!important;transform:none!important}</style></noscript>';
     page = page.replace('</head>', `${head}\n</head>`)
       .replace('<div id="root"></div>', () => `<div id="root" data-prerendered="${escape(route)}">${html}</div>`);

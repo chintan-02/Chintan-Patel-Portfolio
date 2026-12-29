@@ -1,3 +1,4 @@
+import { holdout } from '../../data/projectEvidence.js';
 import { ArchitectureBlock, CaseStudyHero, ScreenshotGallery, StatusBadges, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 
@@ -296,8 +297,8 @@ The final decision uses these diagnostics to explain why evidence was accepted o
 
 | Measure | Saved local run |
 | --- | --- |
-| Benchmark cases passed | **23/24** |
-| Correct refusals | **4/4** |
+| Benchmark cases passed | **{holdout.passed}** |
+| Correct refusals | **{holdout.declined}** |
 | Request errors | **0** |
 | Expected-page retrieval and answer-readiness accuracy | **100% each** |
 | Generated answers returned for answer-ready cases | **20/20** |
@@ -416,7 +417,7 @@ The verified repository baseline includes:
   {[
     ["230", "Backend tests"],
     ["128", "Frontend tests"],
-    ["23/24", "Final holdout cases passed"],
+    [holdout.passed, "Final holdout cases passed"],
     ["Passed", "Frontend lint"],
     ["Passed", "Production build"],
     ["Verified", "Docker Compose health and release workflow"]

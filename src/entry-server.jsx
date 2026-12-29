@@ -16,16 +16,8 @@ import { About } from './pages/About.jsx';
 import { Contact } from './pages/Contact.jsx';
 import { Privacy } from './pages/Privacy.jsx';
 import { NotFound } from './pages/NotFound.jsx';
-const studies = import.meta.glob('./content/case-studies/*.mdx', { eager: true });
-const articles = import.meta.glob('./content/writing/*.mdx', { eager: true });
-const studyModules = {
-  'product-finder-ai-agent': studies['./content/case-studies/product-finder.mdx'].default,
-  'regimpact-ai': studies['./content/case-studies/regimpact.mdx'].default,
-  triageai: studies['./content/case-studies/triageai.mdx'].default,
-  resumeiq: studies['./content/case-studies/resumeiq.mdx'].default,
-  'policygpt-enterprise': studies['./content/case-studies/policygpt.mdx'].default
-};
-const articleModules = Object.fromEntries(Object.entries(articles).map(([path, module]) => [path.split('/').pop().replace(/\.mdx$/, ''), module.default]));
+const studyModules = import.meta.glob('/src/content/case-studies/*.mdx', { eager: true, import: 'default' });
+const articleModules = import.meta.glob('/src/content/writing/*.mdx', { eager: true, import: 'default' });
 function StaticCaseStudy() { return <CaseStudy studyModules={studyModules} />; }
 function StaticArticle() { return <Article articleModules={articleModules} />; }
 const pages = { Home, Projects, CaseStudy: StaticCaseStudy, Engineering, Writing, Article: StaticArticle, About, Contact, Privacy, NotFound };

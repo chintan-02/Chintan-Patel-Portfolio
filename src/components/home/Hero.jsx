@@ -1,3 +1,4 @@
+import { staging } from '../../data/projectEvidence.js';
 import { ArrowUpRight, ArrowDown, MapPin } from 'lucide-react';
 import { siteMeta } from '../../data/siteMeta.js';
 export function Hero() {
@@ -28,12 +29,12 @@ export function Hero() {
           </div>
           <a
             className="run-proof"
-            href="https://github.com/chintan-02/regimpact-ai/actions/runs/33695340705"
+            href={staging.url}
             target="_blank"
             rel="noopener noreferrer"
           >
             <span>RegImpact AI v0.5.0 · Azure staging run</span>
-            <time dateTime="2026-09-02">
+            <time dateTime={staging.date}>
               2 September 2026 <ArrowUpRight size={14} />
             </time>
           </a>

@@ -4,14 +4,9 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { NotFound } from './NotFound.jsx';
 import { writingItems } from '../data/writing.js';
 
-const articleModules = import.meta.glob('../content/writing/*.mdx');
-
-const articles = Object.fromEntries(
-  Object.entries(articleModules).map(([path, loader]) => {
-    const slug = path.split('/').pop().replace(/\.mdx$/, '');
-    return [slug, lazy(loader)];
-  })
-);
+// Vite removes browser loaders from the server build. Only registered records can render.
+const loaders = import.meta.env.SSR ? {} : import.meta.glob('/src/content/writing/*.mdx');
+const lazyModules = Object.fromEntries(Object.entries(loaders).map(([path, load]) => [path, lazy(load)]));
 
 function ContentFallback() {
   return (
@@ -25,7 +20,8 @@ function ContentFallback() {
 
 export function Article({ articleModules: staticArticles }) {
   const { slug } = useParams();
-  const ArticleComponent = staticArticles?.[slug] ?? articles[slug];
+  const path = `/src/content/writing/${slug}.mdx`;
+  const ArticleComponent = staticArticles?.[path] ?? lazyModules[path];
   const currentIndex = writingItems.findIndex((item) => item.slug === slug);
   const previousArticle = currentIndex > 0 ? writingItems[currentIndex - 1] : null;
   const nextArticle =
@@ -33,7 +29,7 @@ export function Article({ articleModules: staticArticles }) {
       ? writingItems[currentIndex + 1]
       : null;
 
-  if (!ArticleComponent) return <NotFound />;
+  if (currentIndex < 0 || !ArticleComponent) return <NotFound />;
 
   return (
     <section className="px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
