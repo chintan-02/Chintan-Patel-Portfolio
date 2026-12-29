@@ -104,7 +104,6 @@ export const projects = [
       'Authorized Review',
       'Audit Trail'
     ],
-    liveUrl: null,
     githubUrl: 'https://github.com/chintan-02/regimpact-ai',
     releaseUrl: 'https://github.com/chintan-02/regimpact-ai/releases/tag/v0.5.0',
     seo: {
@@ -112,6 +111,7 @@ export const projects = [
       description: 'Trace regulatory changes through hybrid section retrieval, deterministic control mapping and human review in RegImpact AI. Includes a September 2026 Azure staging run.'
     },
     caseStudyUrl: '/case-studies/regimpact-ai',
+    walkthroughId: 'verified-local-walkthrough',
     accent: 'from-amber-400 to-cyan-400'
   },
   {
@@ -239,7 +239,7 @@ export const projects = [
       'Clinician Decision',
       'Audit + PDF'
     ],
-    liveUrl: 'https://triageai-chintan-staging.netlify.app/',
+    previewUrl: 'https://triageai-chintan-staging.netlify.app/',
     githubUrl: 'https://github.com/chintan-02/triageai-esi-care-routing',
     seo: {
       title: 'TriageAI — Clinical Intake & ESI Care Routing | Chintan Patel',
@@ -251,6 +251,7 @@ export const projects = [
       type: 'image/png'
     },
     caseStudyUrl: '/case-studies/triageai',
+    walkthroughId: 'try-the-workflow',
     accent: 'from-amber-400 to-orange-500'
   },
   {
@@ -379,7 +380,6 @@ export const projects = [
       'Generation or Safe Fallback',
       'Evaluation & Operations'
     ],
-    liveUrl: null,
     githubUrl: 'https://github.com/chintan-02/policygpt-enterprise',
     releaseUrl: 'https://github.com/chintan-02/policygpt-enterprise/releases/tag/v0.3.0',
     seo: {
@@ -392,6 +392,7 @@ export const projects = [
       type: 'image/png'
     },
     caseStudyUrl: '/case-studies/policygpt-enterprise',
+    walkthroughId: 'unsupported-answer-safety',
     accent: 'from-amber-400 to-violet-400'
   },
   {
@@ -401,12 +402,12 @@ export const projects = [
     category: 'AI Agents',
     title: 'Product Finder AI Agent',
     subtitle: 'Grounded Product Search with Deterministic Tools',
-    status: 'Cloud Run + Netlify · sample catalog',
+    status: 'Historical deployment · sample catalog',
     featured: true,
     featuredOrder: 4,
     proofHighlight: {
       value: 'Cloud Run',
-      label: 'Verified backend deployment',
+      label: 'Historical backend deployment',
       detail: 'Netlify frontend + Secret Manager'
     },
     homepage: {
@@ -448,7 +449,7 @@ export const projects = [
       { value: 'Netlify', label: 'Frontend deployment' }
     ],
     githubUrl: 'https://github.com/chintan-02/product-finder-adk-agent',
-    liveUrl: 'https://product-finder-adk-chintan.netlify.app/',
+    previewUrl: 'https://product-finder-adk-chintan.netlify.app/',
     seo: {
       title: 'Product Finder AI Agent | Chintan Patel',
       description: 'Follow a Google ADK agent through Gemini tool calls, conversation state and Python filter checks. Review scripted searches on a fixed catalogue.',
@@ -459,6 +460,7 @@ export const projects = [
       type: 'image/webp'
     },
     caseStudyUrl: '/case-studies/product-finder-ai-agent',
+    walkthroughId: 'walkthrough-and-verification',
     accent: 'from-amber-400 to-orange-400'
   },
   {
@@ -497,7 +499,7 @@ export const projects = [
       { value: checker.blocked, label: 'Overstated drafts blocked on checker holdout' },
       { value: '148 + 20', label: 'API and web tests passed' }
     ],
-    liveUrl: 'https://resumeiq-chintan.vercel.app/demo',
+    previewUrl: 'https://resumeiq-chintan.vercel.app/demo',
     githubUrl: 'https://github.com/chintan-02/resumeiq',
     seo: {
       title: 'ResumeIQ — Evidence-Grounded Resume Tailoring | Chintan Patel',
@@ -509,9 +511,14 @@ export const projects = [
       type: 'image/png'
     },
     caseStudyUrl: '/case-studies/resumeiq',
+    walkthroughId: 'try-the-workflow',
     accent: 'from-amber-400 to-rose-400'
   }
 ];
+
+export function walkthroughUrl(project) {
+  return project.caseStudyUrl + '#' + project.walkthroughId;
+}
 
 export function selectedProjects(records) {
   return records.filter(p => p.homepage?.order).sort((a, b) => a.homepage.order - b.homepage.order);

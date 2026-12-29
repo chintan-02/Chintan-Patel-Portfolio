@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/Button.jsx';
   title="PolicyGPT Enterprise: Building an Evidence-Gated Policy RAG System"
   description="A production-style evidence intelligence and policy RAG system with traceable citations, calibrated answerability, measurable evaluation and release-like operations."
   links={[
+    { label: 'View walkthrough', href: '#' + props.project.walkthroughId },
     { label: 'GitHub Repository', href: 'https://github.com/chintan-02/policygpt-enterprise', external: true },
     { label: 'v0.3.0 Release', href: 'https://github.com/chintan-02/policygpt-enterprise/releases/tag/v0.3.0', external: true }
   ]}
@@ -227,27 +228,33 @@ The evidence view exposes the factors behind the answerability decision alongsid
 
 ## Unsupported-answer safety
 
-The same retrieval path can produce three intentionally different outcomes:
+**Which copy of the handbook controls?** Follow a question through the local fictional AtlasWorks handbook. Retrieval finds candidate passages. The evidence gate decides whether they support the request before any optional generation. This example needs no provider or upload.
 
 <div className="my-8 grid gap-4 lg:grid-cols-3">
   <article className="rounded-panel border border-[rgb(var(--accent-rgb)/0.34)] bg-[rgb(var(--accent-rgb)/0.08)] p-5 shadow-card">
     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent">Supported</span>
     <h3 className="mt-3 text-lg font-bold text-ink">Evidence passes, provider available</h3>
-    <p className="mt-3 text-sm leading-7 text-ink-muted">Generate an evidence-bound answer and attach page-level citations and diagnostics.</p>
+    <p className="mt-3 text-sm leading-7 text-ink-muted">The approved repository version takes precedence over a conflicting printed copy. The answer cites page 12.</p>
   </article>
   <article className="rounded-panel border border-[rgb(var(--violet-rgb)/0.32)] bg-[rgb(var(--violet-rgb)/0.08)] p-5 shadow-card">
     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-muted">Degraded</span>
     <h3 className="mt-3 text-lg font-bold text-ink">Evidence passes, provider unavailable</h3>
-    <p className="mt-3 text-sm leading-7 text-ink-muted">Return citation-only evidence and identify the provider failure without calling the question unsupported.</p>
+    <p className="mt-3 text-sm leading-7 text-ink-muted">For that same question, the reader can still inspect the page 12 evidence if generation fails. The interface identifies citation-only fallback.</p>
   </article>
   <article className="rounded-panel border border-line bg-[rgb(var(--surface2-rgb)/0.72)] p-5 shadow-card">
     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">Rejected</span>
     <h3 className="mt-3 text-lg font-bold text-ink">Evidence does not support the question</h3>
-    <p className="mt-3 text-sm leading-7 text-ink-muted">Block generation and return a controlled unsupported response instead of speculative prose.</p>
+    <p className="mt-3 text-sm leading-7 text-ink-muted">Which password manager is approved? The retrieved text supplies no product name. The gate declines the question before calling a model.</p>
   </article>
 </div>
 
-This separation prevents weak evidence and provider outages from collapsing into the same ambiguous “no answer” state.
+<WalkthroughCheck question="What happens if both generation providers fail?">
+
+After bounded attempts, including a secondary provider when configured, supported evidence remains available as citations. With generation disabled, the reader can also inspect the passages directly.
+
+The [provider failure tests](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/tests/test_answer_generation_service.py#L241-L295) check fallback behavior. The [separate holdout](/case-studies/policygpt-enterprise#final-holdout-evaluation) measures answer and refusal outcomes on one handbook.
+
+</WalkthroughCheck>
 
 <ScreenshotGallery
   title="Unsupported-answer guardrail"

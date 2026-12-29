@@ -5,7 +5,7 @@ import { PRERENDER_ROUTES, CASE_STUDY_ROUTES } from './case-study-metadata.mjs';
 import { validateContent, validateSelectedWork } from './validate-content.mjs';
 import { maps } from '../src/components/ui/architectureMaps.js';
 import { validateFinalPage, validateLinks } from './validate-case-study-html.mjs';
-import { projects, selectedProjects, catalogProjects } from '../src/data/projects.js';
+import { projects, selectedProjects, catalogProjects, walkthroughUrl } from '../src/data/projects.js';
 import { areas, details, roadmap } from '../src/data/portfolioMap.js';
 import { portfolioRoles, roleEvidence } from '../src/data/roleEvidence.js';
 import { fieldNotes, writingItems } from '../src/data/writing.js';
@@ -368,5 +368,48 @@ test('article results use shared snapshots with their limits', () => {
     for (const fact of facts) {
       assert.ok(body.includes(fact) && !source.includes(fact), slug + ' must reference ' + fact);
     }
+  }
+});
+
+test('every published study offers a static walkthrough independent of service availability', () => {
+  const home = output('/');
+  const work = output('/projects');
+  for (const project of projects) {
+    const page = output(project.caseStudyUrl);
+    const href = 'href="' + walkthroughUrl(project) + '"';
+    assert.ok(work.includes(href) && page.includes(href), project.title);
+    if (project.homepage.order) assert.ok(home.includes(href), project.title);
+    assert.equal(page.split('id="' + project.walkthroughId + '"').length, 2);
+    const section = page.split('id="' + project.walkthroughId + '"')[1].split('<h2')[0];
+    assert.match(section, /<details[^>]*><summary[^>]*>[^<]+\?<\/summary>/);
+    assert.match(section, /href="https:\/\/github.com\/chintan-02\/[^"]+\/blob\/[a-f0-9]{40}\/[^"]+test_/);
+    if (project.previewUrl) {
+      assert.ok(section.includes(project.previewUrl) && section.includes('unavailable'));
+      assert.ok(!home.includes(project.previewUrl) && !work.includes(project.previewUrl));
+    }
+    for (const html of [home, work, page]) {
+      assert.doesNotMatch(html, /Live demo|Try (the )?demo|Open demo|VideoObject|<iframe\b|<video\b/i);
+    }
+  }
+});
+
+test('walkthrough evidence distinguishes observed screens, fixtures and decision authority', () => {
+  for (const [slug, facts] of [
+    ['regimpact-ai', ['REG-IR-01', 'HTTP 403', 'mapping_decision.deferred', 'SQLite', '24 hours']],
+    ['triageai', ['ESI 3', 'ESI 2', 'ESI 5', 'safety_rule_override', 'synthetic', 'SAIT']],
+    ['policygpt-enterprise', ['page 12', 'password manager', 'citation-only', 'fictional']],
+    ['resumeiq', ['Contributed to deploying', 'Led the deployment', 'candidate’s approval', 'synthetic']],
+    ['product-finder-ai-agent', ['$100', '$115', '$130', 'Summit', 'no Gemini request']]
+  ]) {
+    const html = output('/case-studies/' + slug);
+    for (const fact of facts) assert.ok(html.includes(fact), slug + ' missing ' + fact);
+  }
+});
+
+test('rejects missing walkthroughs and unsafe or premature preview destinations', () => {
+  assert.throws(() => validateContent({ studies: first(projects, { walkthroughId: '' }) }), /walkthrough target/);
+  assert.throws(() => validateContent({ studies: first(projects, { previewUrl: 'http:\/\/example.org/' }) }), /preview URL/);
+  for (const patch of [{ previewUrl: 'https:\/\/example.org/' }, { walkthroughId: 'planned' }]) {
+    assert.throws(() => validateContent({ upcoming: first(roadmap, patch) }), /unpublished route/);
   }
 });

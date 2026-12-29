@@ -10,7 +10,7 @@ import { EvidenceLink, CaseStudyHero, ExpandableImage, MetricCard, ProductWalkth
   title="TriageAI — Reviewed Clinical Intake"
   description="Clinical notes become editable intake fields and ESI routing suggestions. Clinicians review the inputs and make the final decision."
   links={[
-    { label: 'Open demo', href: 'https://triageai-chintan-staging.netlify.app/', external: true },
+    { label: 'View walkthrough', href: '#' + props.project.walkthroughId },
     { label: 'GitHub', href: 'https://github.com/chintan-02/triageai-esi-care-routing', external: true }
   ]}
   image="/images/case-studies/triageai/05-prediction-result.png"
@@ -26,7 +26,19 @@ import { EvidenceLink, CaseStudyHero, ExpandableImage, MetricCard, ProductWalkth
 
 ## Try the workflow
 
-Open the demo and choose **Start a private demo session**. Use synthetic information only. Extract a clinical note, correct the fields, confirm review, and run prediction. Accept or override the suggestion, then generate a PDF and inspect the audit trail. A new workspace starts empty. Sessions are temporary and the first API request can take longer during a cold start.
+**Trace a synthetic assessment.** Our SAIT team’s educational example has no clinical validation. The captures and software checks below work without a session.
+
+1. **Confirm the input.** Review the extracted fields against the note. In the [synthetic intake test](https://github.com/chintan-02/triageai-esi-care-routing/blob/06d5b670a9a8b4f055cf160019de6b547e31588d/tests/backend/test_clinical_nlp_demo_flow.py), respiratory rate is missing. The reviewer checks the form before requesting prediction.
+2. **Compare both suggestions.** In the separate screen above, LightGBM suggests ESI 3. An independent rule changes the routing suggestion to ESI 2. Model confidence alone cannot bypass the rule.
+3. **Review the result.** A clinician can accept, override with a reason or request further review. [Inspect the review and report screens](/case-studies/triageai#product-walkthrough).
+
+<WalkthroughCheck question="Would escalation still apply to a different model result?">
+
+Yes, for the [low-oxygen rule fixture](https://github.com/chintan-02/triageai-esi-care-routing/blob/06d5b670a9a8b4f055cf160019de6b547e31588d/tests/backend/test_safety_rules.py#L41-L56). The test supplies ESI 5 directly and expects ESI 2 with source `safety_rule_override`. It isolates the rule. It measures neither LightGBM accuracy nor real-world safety.
+
+</WalkthroughCheck>
+
+**Optional hosted interface.** The <EvidenceLink href={props.project.previewUrl}>TriageAI start page</EvidenceLink> offers temporary private sessions. The API may be slow to start or unavailable. Use synthetic inputs only. If a session cannot start, follow the screenshots below.
 
 ## Problem and my contribution
 

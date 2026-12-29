@@ -11,7 +11,7 @@ import { VisualFlow, CaseStudyHero, EvidenceLink, TechStackBlock } from '../../c
   imageCaption="The home screen separates fixed examples from the fictional jacket walkthrough."
   badges={['Sample catalogue', 'Google ADK', 'Cloud Run']}
   links={[
-    { label: 'Open demo', href: 'https://product-finder-adk-chintan.netlify.app/', external: true },
+    { label: 'View walkthrough', href: '#' + props.project.walkthroughId },
     { label: 'Source and evaluation', href: 'https://github.com/chintan-02/product-finder-adk-agent', external: true }
   ]}
 />
@@ -45,6 +45,8 @@ An omitted field keeps its previous value. An explicit clear removes one constra
 
 ## Walkthrough and verification
 
+**Keep the budget fixed.** Follow these scripted turns against the fictional jacket catalogue. This table uses the saved fixtures and makes no Gemini request.
+
 | Shopper action | Expected catalogue behaviour |
 | --- | --- |
 | Find black waterproof jackets within $150 | Show Trail and Summit |
@@ -53,8 +55,18 @@ An omitted field keeps its previous value. An explicit clear removes one constra
 | Require size XL | Show zero exact matches and suggest $115 |
 | Raise the cap to $130 | Retain XL and waterproof and show Summit and Coast |
 
-With no exact matches, Python temporarily removes only the upper price limit. If another item satisfies every other constraint, the lowest qualifying price becomes an offer. The active limit stays unchanged until the shopper accepts or supplies a new one. In the example, $115 is the offer and $130 is the shopper’s own choice.
+With no exact matches, Python removes only the upper price limit for a second search. The lowest eligible price becomes an offer. The active limit stays at $100 until the shopper accepts or supplies a new one.
+
+<WalkthroughCheck question="What if the shopper accepts $115 instead of entering $130?">
+
+Accepting the calculated offer keeps XL and waterproofing and returns only Summit. Coast costs $125, so it appears only with the shopper’s higher cap in the table. Declining to change the budget leaves zero exact matches.
+
+[Inspect the acceptance and invalid-update tests](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/backend/tests/test_conversations.py#L73-L88). A rejected update preserves the previous filters.
+
+</WalkthroughCheck>
 
 The [recorded hosted run](https://github.com/chintan-02/product-finder-adk-agent#evaluation) passed **{walkthrough.conversations} conversations** and **{walkthrough.turns} turns**, spaced eight seconds apart. All 35 returned matches satisfied the expected filters, counting repeats. Earlier unpaced requests hit Gemini rate limits. These fixtures cover the sample catalogue only. The historical Cloud Run and Netlify walkthrough establishes neither ongoing availability nor reliability on unseen requests.
 
-<EvidenceLink href={walkthrough.url}>View the evaluation fixtures</EvidenceLink> · [Open the FastAPI reference](https://product-finder-api-688514789228.us-west1.run.app/docs)
+**Optional hosted interface.** The <EvidenceLink href={props.project.previewUrl}>Product Finder search page</EvidenceLink> has fixed browser examples. Free-form requests depend on Cloud Run and Gemini. If those services are unavailable, the table and fixtures remain usable.
+
+<EvidenceLink href={walkthrough.url}>View the evaluation fixtures</EvidenceLink> · [FastAPI reference on Cloud Run (availability unverified)](https://product-finder-api-688514789228.us-west1.run.app/docs)

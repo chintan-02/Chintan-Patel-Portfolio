@@ -84,11 +84,13 @@ export function validateContent({
     assert.equal(item.maturity, 'study');
     assert(item.contribution && item.seo?.title && item.seo.description && validLink(item.githubUrl), item.slug);
     assert.equal(item.caseStudyUrl, '/case-studies/' + (item.slug === 'policygpt' ? 'policygpt-enterprise' : item.slug));
+    assert(/^[a-z0-9-]+$/.test(item.walkthroughId ?? ''), 'missing walkthrough target ' + item.slug);
+    if (item.previewUrl) assert(/^https:\/\/[^/\s]+\//.test(item.previewUrl), 'invalid preview URL');
     if (item.writingUrl) assert(validLink(item.writingUrl), item.writingUrl);
   }
   for (const item of upcoming) {
     assert(['foundation', 'planned'].includes(item.maturity) && item.summary, 'invalid roadmap ' + item.slug);
-    assert(!item.caseStudyUrl && !item.liveUrl && !item.featured && !item.homepage, 'unpublished route ' + item.slug);
+    assert(!item.caseStudyUrl && !item.liveUrl && !item.previewUrl && !item.walkthroughId && !item.featured && !item.homepage, 'unpublished route ' + item.slug);
   }
   for (const item of articles) {
     assert.equal(item.route, '/writing/' + item.slug);

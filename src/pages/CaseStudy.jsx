@@ -54,7 +54,7 @@ export function CaseStudy({ studyModules }) {
           Back to Work
         </Link>
         <Suspense fallback={<ContentFallback />}>
-          <StudyReader key={canonicalSlug} slug={canonicalSlug} Study={Study} />
+          <StudyReader key={canonicalSlug} project={project} Study={Study} />
         </Suspense>
 
         {engineeringNote && (

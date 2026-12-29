@@ -68,9 +68,7 @@ export function RoleExplorer() {
             <div className="role-explorer-proof"><h4>What you can inspect</h4><p>{evidence.proof}</p></div>
             <p className="role-explorer-boundary"><strong>Scope & limits</strong> {evidence.boundary}</p>
             <div className="role-explorer-actions">
-              {project.caseStudyUrl
-                ? <Link id="role-study" state={{ roleOrigin: location.key, roleAction: 'study' }} className="folio-primary" to={project.caseStudyUrl}>Read case study <ArrowRight size={16} aria-hidden="true" /></Link>
-                : <a className="folio-primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">Try the demo <ArrowUpRight size={16} aria-hidden="true" /></a>}
+              <Link id="role-study" state={{ roleOrigin: location.key, roleAction: 'study' }} className="folio-primary" to={project.caseStudyUrl}>Read case study <ArrowRight size={16} aria-hidden="true" /></Link>
               <a className="folio-secondary" href={evidence.evidenceUrl ?? project.githubUrl} target="_blank" rel="noopener noreferrer">{evidence.evidenceLabel ?? "Inspect source"} <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
             {evidence.writingUrl && <Link id="role-walkthrough" state={{ roleOrigin: location.key, roleAction: 'walkthrough' }} className="role-explorer-walkthrough" to={evidence.writingUrl}>{evidence.writingLabel} <ArrowRight size={14} aria-hidden="true" /></Link>}

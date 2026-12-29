@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FileCode2, ArrowRight } from 'lucide-react';
-import { projects } from '../data/projects.js';
+import { projects, walkthroughUrl } from '../data/projects.js';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { Reveal } from '../components/ui/Reveal.jsx';
 import { TechChip } from '../components/ui/TechChip.jsx';
@@ -39,15 +39,10 @@ export function CaseStudies() {
                       </div>
 
                       <div className="flex flex-wrap gap-x-4 gap-y-2">
-                        {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-bold text-accent transition hover:text-accent-strong"
-                          >
-                            Live demo ↗
-                          </a>
+                        {project.walkthroughId && (
+                          <Link to={walkthroughUrl(project)} className="text-xs font-bold text-accent transition hover:text-accent-strong">
+                            View walkthrough →
+                          </Link>
                         )}
                         {project.githubUrl && (
                           <a

@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/Button.jsx';
   title="RegImpact AI — Regulatory Change Impact & Controls Assurance"
   description="An evidence-linked regulatory intelligence platform that versions source documents, detects section-level changes, identifies obligation candidates, ranks candidate controls, and routes uncertain or consequential findings to authorized reviewers."
   links={[
+    { label: 'View walkthrough', href: '#' + props.project.walkthroughId },
     { label: 'GitHub', href: 'https://github.com/chintan-02/regimpact-ai', external: true },
     { label: 'v0.5.0 Release', href: 'https://github.com/chintan-02/regimpact-ai/releases/tag/v0.5.0', external: true },
     { label: 'Azure Release Evidence', href: staging.url, external: true }
@@ -56,17 +57,31 @@ RegImpact was therefore designed as an **analyst-assurance platform**, not a reg
 
 ## Verified local walkthrough
 
-The Docker Compose walkthrough uses synthetic Directive 060 clauses. The sample § 4.2 reporting window changes from 72 to 24 hours and adds a requirement to preserve the submission receipt.
+**What would you do with a shorter deadline?** Follow an analyst through three captures from a local Docker Compose run. The example uses synthetic Directive 060 text and needs no login or Azure connection.
+
+**1. Find the change.** Compare § 4.2 across versions. The reporting window falls from 72 to 24 hours. The revised clause also requires a submission receipt.
 
 ![Change register with the modified § 4.2 incident-notification clause selected](/images/regimpact-walkthrough/change-register.png)
 
+**2. Check the source.** The analyst can use text and vector search to find relevant sections. Here the obligation citation points to version 2, page 43. Compare the quoted text with the revision before assessing a control.
+
 ![Side-by-side clause comparison showing the 72-hour and 24-hour sample windows and one extracted obligation](/images/regimpact-walkthrough/clause-comparison.png)
 
-The Analyst traced the extracted obligation to version 2, page 43, and deferred the proposed mapping to control `REG-IR-01` pending confirmation that the control owner could meet the shorter window. The rationale and revision 2 persisted after refresh. The Viewer could read that decision and saw a read-only notice.
+**3. Decide whether the control is sufficient.** A separate deterministic token-overlap rule ranks control candidates. The [sample control REG-IR-01](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/seed_demo.py#L200-L207) covers incident notification within the prescribed window. The match leaves a practical question open. Can the owner actually meet 24 hours?
+
+The authorized Analyst chose **Defer** and recorded the need for owner confirmation. Revision 2 and the rationale survived refresh. A Viewer can inspect that decision.
+
+<WalkthroughCheck question="Could a Viewer submit the same decision?">
+
+The authenticated test gives the Viewer read access (HTTP 200). A write returns **HTTP 403** and creates no decision for that request. An Analyst can submit the same payload with the expected revision. The test reads back the rationale and checks the incremented revision, actor and organization-scoped `mapping_decision.deferred` audit event.
+
+[Inspect the five fresh-data API trials](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/tests/test_reviewer_walkthrough.py). These use isolated SQLite databases. The screenshot below shows the read-only interface. The test checks server enforcement separately.
+
+</WalkthroughCheck>
 
 ![Read-only Viewer detail showing the source evidence and saved deferred analyst decision](/images/regimpact-walkthrough/viewer-review.png)
 
-The read-only screen shows what a Viewer sees. The [authenticated API test](https://github.com/chintan-02/regimpact-ai/blob/main/apps/api/tests/test_reviewer_walkthrough.py) runs five fresh-data trials to check enforcement separately. The Viewer could read the decision (HTTP 200), but an attempted write returned HTTP 403. The test also checks the saved analyst decision and its audit event.
+The [September Azure release](/case-studies/regimpact-ai#verified-v0-5-0-release) documents earlier staging checks. This later local walkthrough makes no claim about current hosting.
 
 ## Architecture
 

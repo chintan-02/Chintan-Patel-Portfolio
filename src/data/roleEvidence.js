@@ -27,7 +27,7 @@ export const roleEvidence = {
     summary: 'Google ADK and Gemini turn follow-up requests into structured filter changes. A React client carries validated filters across turns and FastAPI searches the catalogue.',
     decision: 'Validate filter changes in Python and let the catalogue determine which products match.',
     proof: `The paced hosted walkthrough passed ${walkthrough.conversations} conversations and ${walkthrough.turns} turns. The repository includes the conversation fixtures.`,
-    boundary: 'Public demo with a 13-item catalogue. Results describe scripted turns with paced requests.',
+    boundary: 'The scripted jacket tests used a separate sample catalogue. Current service availability is unverified.',
     stack: ['Google ADK', 'Gemini', 'FastAPI', 'Cloud Run'],
     evidenceUrl: walkthrough.url, evidenceLabel: 'View conversation fixtures'
   },
@@ -57,7 +57,7 @@ export const roleEvidence = {
     summary: 'React presents extracted clinical fields for correction, then supports prediction, clinician accept or override, and a backend-generated PDF snapshot.',
     decision: 'Require explicit intake review and keep model output separate from the clinician decision. The backend owns the persisted assessment and review history.',
     proof: 'The case study includes actual captures of extraction, review, sign-off, reports, and the system architecture.',
-    boundary: 'Public educational demo. A clinician review workflow is implemented. Clinical validation and credential verification are outside its scope.',
+    boundary: 'Synthetic educational demo with clinician review. Clinical validation and credential verification are outside its scope.',
     stack: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL']
   },
   backend: {

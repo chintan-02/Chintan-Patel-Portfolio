@@ -49,7 +49,10 @@ export function ScrollToTop() {
       const target = document.getElementById(targetId);
       if (!target) return;
       pending.disconnect();
-      if (returning) target.focus({ preventScroll: true });
+      // Continue keyboard navigation at the study section, even after a lazy route mounts.
+      if (returning || (pathname.startsWith('/case-studies/') && target.matches('h2[tabindex="-1"]'))) {
+        target.focus({ preventScroll: true });
+      }
 
       let previousTop;
       const align = () => {

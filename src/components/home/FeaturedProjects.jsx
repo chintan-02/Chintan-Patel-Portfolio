@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { ResponsiveImage } from '../ui/ResponsiveImage.jsx';
-import { projects, selectedProjects } from '../../data/projects.js';
+import { projects, selectedProjects, walkthroughUrl } from '../../data/projects.js';
 import { holdout } from '../../data/projectEvidence.js';
 import './selected-work.css';
 
@@ -51,10 +51,8 @@ function Actions({ project: p }) {
     <div className="showcase-links">
       <div className="combined-actions">
         <Link className="folio-primary" to={p.caseStudyUrl}>View case study <ArrowUpRight size={16} /></Link>
-        <a className="folio-secondary" href={p.liveUrl || p.githubUrl} target="_blank" rel="noopener noreferrer">
-          {p.liveUrl ? 'Try demo' : 'GitHub'} <ArrowUpRight size={16} />
-        </a>
-        {p.liveUrl && <a className="text-link" href={p.githubUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a>}
+        <Link className="folio-secondary" to={walkthroughUrl(p)}>Walkthrough <ArrowRight size={16} /></Link>
+        <a className="text-link" href={p.githubUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a>
       </div>
       {p.slug === 'regimpact-ai' && (
         <Link className="text-link" to="/engineering#staging-lifecycle">Inspect the staging release <ArrowRight size={15} /></Link>

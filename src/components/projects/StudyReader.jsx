@@ -23,7 +23,7 @@ function StudyHeading({ children, id }) {
 }
 
 const evidence = /verif|evaluat|walkthrough|test|evidence|limitation|architecture/i;
-export function StudyReader({ Study, slug }) {
+export function StudyReader({ Study, project }) {
   const article = useRef(null);
   const [items, setItems] = useState([]);
   useLayoutEffect(() => {
@@ -42,7 +42,7 @@ export function StudyReader({ Study, slug }) {
   }, []);
   const shortcuts = items.filter((x) => evidence.test(x.label));
   const chosen =
-    slug === 'regimpact-ai'
+    project.slug === 'regimpact-ai'
       ? items.filter((x) =>
           [
             'verified-local-walkthrough',
@@ -83,7 +83,7 @@ export function StudyReader({ Study, slug }) {
         </div>
       </nav>
       <div className="prose-ai" ref={article}>
-        <Study components={{ img: Capture, p: Paragraph, h2: StudyHeading }} />
+        <Study project={project} components={{ img: Capture, p: Paragraph, h2: StudyHeading }} />
       </div>
     </>
   );

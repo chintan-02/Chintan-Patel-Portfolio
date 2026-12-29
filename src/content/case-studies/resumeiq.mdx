@@ -1,6 +1,6 @@
 import { Architecture } from '../../components/ui/Architecture.jsx';
 import { checker } from '../../data/projectEvidence.js';
-import { VisualFlow, CaseStudyHero, MetricCard, ScreenshotGallery, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
+import { EvidenceLink, VisualFlow, CaseStudyHero, MetricCard, ScreenshotGallery, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
 <CaseStudyHero
   label="Applied NLP · Full-Stack AI"
@@ -12,7 +12,7 @@ import { VisualFlow, CaseStudyHero, MetricCard, ScreenshotGallery, TechStackBloc
   imageAlt="ResumeIQ fit map showing a partly backed requirement and its highlighted resume evidence"
   imageCaption="The fit map shows why contributing to a deployment only partly supports a requirement to lead one."
   links={[
-    { label: "Open demo", href: "https://resumeiq-chintan.vercel.app/demo", external: true },
+    { label: 'View walkthrough', href: '#' + props.project.walkthroughId },
     { label: "GitHub", href: "https://github.com/chintan-02/resumeiq", external: true }
   ]}
 />
@@ -23,7 +23,20 @@ import { VisualFlow, CaseStudyHero, MetricCard, ScreenshotGallery, TechStackBloc
 
 ## Try the workflow
 
-Open the demo. It starts on a synthetic sample resume and job posting. Open **Fit map** and select the partly backed requirement to see the cited lines highlighted in the source document. Open **Tailor plan** for the prioritized fixes. To test the checker, draft a bullet, edit it to claim more than the evidence shows, and run the check again. You can also paste your own job posting or upload a PDF, DOCX, or TXT resume. Uploads are read in memory and are not stored.
+**Can a contribution become a leadership claim?** In this synthetic example the job requires someone to lead cloud deployments. The candidate’s evidence says they contributed to deploying a forecasting service to Azure Container Apps with a team.
+
+- **Supported wording** — “Contributed to deploying the forecasting service to Azure Container Apps.” The checker accepts this wording in the test. The leadership requirement remains only partly backed.
+- **Unsupported addition** — “Led the deployment of the forecasting service to Azure Container Apps.” The ownership check blocks approval.
+
+<WalkthroughCheck question="What if the candidate edits a passing draft?">
+
+Approval is tied to the checked wording. An edit requires another check. Even a passing draft needs the candidate’s approval. Optional generation can suggest text, while deterministic checks can also reject an honest rewrite.
+
+[Inspect the ownership and approval tests](https://github.com/chintan-02/resumeiq/blob/69863f0ab818e279ec21fb018a58ec9ff1be1f7e/apps/api/tests/test_rewrite.py#L23-L54) or [review the false positives](/case-studies/resumeiq#what-the-evaluation-showed).
+
+</WalkthroughCheck>
+
+**Optional hosted interface.** Use only the built-in synthetic sample on the <EvidenceLink href={props.project.previewUrl}>ResumeIQ sample page</EvidenceLink>. Skip personal uploads. If the API or drafting provider is unavailable, [inspect the tailor plan and blocked edit](/case-studies/resumeiq#how-it-works) here.
 
 ## Problem and my contribution
 
@@ -76,7 +89,7 @@ The upload reader processes files in memory and masks contact details. Optional 
 | Milestone | What shipped |
 | --- | --- |
 | Evidence baseline | Exact citation offsets, a labeling guide, and reproducible keyword and embedding baselines. |
-| Public deployment | Next.js on Vercel, FastAPI on Cloud Run, and a synthetic walkthrough. |
+| Deployment history | Next.js on Vercel, FastAPI on Cloud Run, and a synthetic walkthrough. |
 | Tailoring workflow | Multi-format uploads, a fit map and tailor plan, claim checking, rechecks on edits, and report export. |
 | Evaluation and reliability | Per-skill evidence strength, versioned holdouts, live-model audits, rate limits, and operational logging. |
 

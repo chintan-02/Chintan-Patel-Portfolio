@@ -208,7 +208,18 @@ export function EvidenceLink(props) {
   );
 }
 
+// Keep answers in the prerendered document, including when scripts or demo services are unavailable.
+function WalkthroughCheck({ question, children }) {
+  return (
+    <details className="mx-auto my-6 max-w-[78ch] rounded-panel border border-line bg-[rgb(var(--surface-rgb)/0.8)] px-5">
+      <summary className="cursor-pointer py-4 font-semibold text-accent">{question}</summary>
+      <div className="pb-2">{children}</div>
+    </details>
+  );
+}
+
 export const mdxComponents = {
+  WalkthroughCheck,
   a: EvidenceLink,
   table: ResponsiveTable,
   pre: (props) => <pre {...props} tabIndex={0} />,
