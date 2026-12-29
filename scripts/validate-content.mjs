@@ -15,6 +15,12 @@ function unique(items, field) {
   assert.equal(new Set(values).size, values.length, 'duplicate ' + field);
 }
 
+function publicUrl(value) {
+  if (typeof value !== 'string' || !/^https:\/\/[^/\s]+\//.test(value) || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return !url.username && !url.password;
+}
+
 // Check the rendered articles in isolation. The same projects also appear in role evidence.
 export function validateSelectedWork(html) {
   const section = html.match(/<section\b[^>]*id="selected-work"[^>]*>([\s\S]*?)<\/section>/)?.[1];
@@ -79,14 +85,17 @@ export function validateContent({
   }
   const routes = new Set(['/engineering', ...articles.map(a => a.route), ...studies.map(s => s.caseStudyUrl)]);
   const validLink = href => typeof href === 'string' &&
-    (/^https:\/\/[^/\s]+\//.test(href) || routes.has(href.split('#')[0]));
+    (publicUrl(href) || routes.has(href.split('#')[0]));
   for (const item of studies) {
     assert.equal(item.maturity, 'study');
     assert(item.contribution && item.seo?.title && item.seo.description && validLink(item.githubUrl), item.slug);
     assert.equal(item.caseStudyUrl, '/case-studies/' + (item.slug === 'policygpt' ? 'policygpt-enterprise' : item.slug));
     assert(/^[a-z0-9-]+$/.test(item.walkthroughId ?? ''), 'missing walkthrough target ' + item.slug);
-    if (item.previewUrl) assert(/^https:\/\/[^/\s]+\//.test(item.previewUrl), 'invalid preview URL');
-    if (item.writingUrl) assert(validLink(item.writingUrl), item.writingUrl);
+    if (item.previewUrl !== undefined) assert(publicUrl(item.previewUrl), 'invalid preview URL');
+    if (item.writingUrl) {
+      const article = articles.find(a => a.route === item.writingUrl.split('#')[0]);
+      assert(article?.projects?.includes(item.slug), 'unrelated project article ' + item.slug);
+    }
   }
   for (const item of upcoming) {
     assert(['foundation', 'planned'].includes(item.maturity) && item.summary, 'invalid roadmap ' + item.slug);

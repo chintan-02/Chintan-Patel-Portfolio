@@ -3,7 +3,8 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
-import { projects } from '../src/data/projects.js';
+import { catalogProjects, projects } from '../src/data/projects.js';
+import { areas } from '../src/data/portfolioMap.js';
 import { navLinks } from '../src/data/navLinks.js';
 import { metadataForPath, pageTags } from '../src/data/routeMetadata.js';
 import { PRERENDER_ROUTES as routes } from './case-study-metadata.mjs';
@@ -70,8 +71,10 @@ try {
     }
     if (route === '/projects') {
       assert(html.includes('id="engineering-portfolio-map"') && html.includes('id="roadmap"'));
-      assert.equal((html.match(/data-project="/g) ?? []).length, 9);
-      assert.equal((html.match(/class="project-stop"/g) ?? []).length, 5);
+      const mapped = [...html.matchAll(/data-project="([^"]+)"/g)].map(match => match[1]);
+      const stops = [...html.matchAll(/id="([^"]+)" class="project-stop"/g)].map(match => match[1]);
+      assert.deepEqual(mapped, areas.flatMap(area => area.entries), 'Portfolio Map membership or order');
+      assert.deepEqual(stops, catalogProjects(projects).map(p => p.slug), 'Work membership or order');
     }
     if (route === '/case-studies/regimpact-ai') {
       assert(html.includes('id="verified-local-walkthrough"'), 'Missing Engineering walkthrough destination');

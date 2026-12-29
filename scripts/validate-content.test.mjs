@@ -4,7 +4,7 @@ import test from 'node:test';
 import { PRERENDER_ROUTES, CASE_STUDY_ROUTES } from './case-study-metadata.mjs';
 import { validateContent, validateSelectedWork } from './validate-content.mjs';
 import { maps } from '../src/components/ui/architectureMaps.js';
-import { validateFinalPage, validateLinks } from './validate-case-study-html.mjs';
+import { validateFinalPage, validateLinks, validateOutputPaths } from './validate-case-study-html.mjs';
 import { projects, selectedProjects, catalogProjects, walkthroughUrl } from '../src/data/projects.js';
 import { areas, details, roadmap } from '../src/data/portfolioMap.js';
 import { portfolioRoles, roleEvidence } from '../src/data/roleEvidence.js';
@@ -412,4 +412,22 @@ test('rejects missing walkthroughs and unsafe or premature preview destinations'
   for (const patch of [{ previewUrl: 'https:\/\/example.org/' }, { walkthroughId: 'planned' }]) {
     assert.throws(() => validateContent({ upcoming: first(roadmap, patch) }), /unpublished route/);
   }
+});
+
+test('rejects links to unrelated notes and credential-bearing previews', () => {
+  assert.throws(() => validateContent({ studies: first(projects, { writingUrl: '/writing/lightgbm-vs-xgboost' }) }),
+    /unrelated project article/);
+  assert.throws(() => validateContent({ studies: first(projects, { previewUrl: 'https://user@example.org/' }) }),
+    /invalid preview URL/);
+});
+
+test('release inventory excludes private files, unpublished MDX and source maps', () => {
+  validateOutputPaths(['.well-known/security.txt', 'images/project.webp', 'writing/index.html']);
+  for (const path of ['notes.mdx', 'drafts/index.html', '.agents/report.html', '.env.local', 'assets/main.js.map']) {
+    assert.throws(() => validateOutputPaths([path]), /unexpected private/);
+  }
+});
+
+test('rejects unsafe protocols in rendered links', () => {
+  assert.throws(() => validateLinks(new Map([['/', '<a href="javascript:void(0)">invalid</a>']])), /unsafe link/);
 });

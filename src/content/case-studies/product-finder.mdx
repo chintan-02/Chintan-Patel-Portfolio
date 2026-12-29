@@ -67,6 +67,8 @@ Accepting the calculated offer keeps XL and waterproofing and returns only Summi
 
 The [recorded hosted run](https://github.com/chintan-02/product-finder-adk-agent#evaluation) passed **{walkthrough.conversations} conversations** and **{walkthrough.turns} turns**, spaced eight seconds apart. All 35 returned matches satisfied the expected filters, counting repeats. Earlier unpaced requests hit Gemini rate limits. These fixtures cover the sample catalogue only. The historical Cloud Run and Netlify walkthrough establishes neither ongoing availability nor reliability on unseen requests.
 
-**Optional hosted interface.** The <EvidenceLink href={props.project.previewUrl}>Product Finder search page</EvidenceLink> has fixed browser examples. Free-form requests depend on Cloud Run and Gemini. If those services are unavailable, the table and fixtures remain usable.
+{props.project.previewUrl && (
+  <p><strong>Optional hosted interface.</strong> The <EvidenceLink href={props.project.previewUrl}>Product Finder search page</EvidenceLink> has fixed browser examples. Free-form requests depend on Cloud Run and Gemini. If those services are unavailable, the table and fixtures remain usable.</p>
+)}
 
 <EvidenceLink href={walkthrough.url}>View the evaluation fixtures</EvidenceLink> · [FastAPI reference on Cloud Run (availability unverified)](https://product-finder-api-688514789228.us-west1.run.app/docs)

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { metadataForPath } from '../src/data/routeMetadata.js';
 import {
   CASE_STUDY_ROUTES,
@@ -161,11 +161,20 @@ export function validateLinks(pages) {
       const { href } = parseAttributes(tag);
       if (href == null) continue;
       const url = new URL(href, SITE_URL + route);
+      assert(['https:', 'mailto:'].includes(url.protocol) && !url.username && !url.password,
+        route + ' contains an unsafe link');
       if (url.origin !== SITE_URL || url.pathname === '/Chintan_Patel_Resume.pdf') continue;
       const ids = targets.get(url.pathname);
       assert(ids, route + ' links to unknown page ' + href);
       if (url.hash) assert(ids.has(decodeURIComponent(url.hash.slice(1))), route + ' missing fragment ' + href);
     }
+  }
+}
+
+export function validateOutputPaths(files) {
+  for (const file of files) {
+    assert(!/(^|\/)(?:\.(?:agents|git|codex|aws|prerender|env)(?:[./]|$)|drafts?(?:\/|$))|\.(?:mdx?|pem|key|log|map)$/i.test(file),
+      'unexpected private or source file in build: ' + file);
   }
 }
 
@@ -192,6 +201,14 @@ async function validateBuild(shellOnly) {
   }
 
   if (!shellOnly) {
+    validateOutputPaths(await readdir('dist', { recursive: true }));
+    const images = new Set(PRERENDER_ROUTES.map(route => new URL(metadataForPath(route).image).pathname));
+    for (const path of images) {
+      const file = await stat('dist' + path);
+      assert(file.isFile() && file.size > 0, 'missing social image ' + path);
+    }
+    const errorPage = await readFile('dist/404.html', 'utf8');
+    assert(/<meta name="robots" content="noindex[,"]/.test(errorPage), '404 must be noindex');
     const profile = await readFile('dist/profile/index.html', 'utf8');
     assert.equal(profile, await readFile('public/profile/index.html', 'utf8'), 'static profile changed during build');
     validateProfile(profile);

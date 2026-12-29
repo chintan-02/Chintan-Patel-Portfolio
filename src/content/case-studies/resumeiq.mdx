@@ -36,7 +36,9 @@ Approval is tied to the checked wording. An edit requires another check. Even a 
 
 </WalkthroughCheck>
 
-**Optional hosted interface.** Use only the built-in synthetic sample on the <EvidenceLink href={props.project.previewUrl}>ResumeIQ sample page</EvidenceLink>. Skip personal uploads. If the API or drafting provider is unavailable, [inspect the tailor plan and blocked edit](/case-studies/resumeiq#how-it-works) here.
+{props.project.previewUrl && (
+  <p><strong>Optional hosted interface.</strong> Use only the built-in synthetic sample on the <EvidenceLink href={props.project.previewUrl}>ResumeIQ sample page</EvidenceLink>. Skip personal uploads. If the API or drafting provider is unavailable, <EvidenceLink href="/case-studies/resumeiq#how-it-works">inspect the tailor plan and blocked edit</EvidenceLink> here.</p>
+)}
 
 ## Problem and my contribution
 

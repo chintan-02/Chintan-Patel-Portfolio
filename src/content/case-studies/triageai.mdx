@@ -38,7 +38,9 @@ Yes, for the [low-oxygen rule fixture](https://github.com/chintan-02/triageai-es
 
 </WalkthroughCheck>
 
-**Optional hosted interface.** The <EvidenceLink href={props.project.previewUrl}>TriageAI start page</EvidenceLink> offers temporary private sessions. The API may be slow to start or unavailable. Use synthetic inputs only. If a session cannot start, follow the screenshots below.
+{props.project.previewUrl && (
+  <p><strong>Optional hosted interface.</strong> The <EvidenceLink href={props.project.previewUrl}>TriageAI start page</EvidenceLink> offers temporary private sessions. The API may be slow to start or unavailable. Use synthetic inputs only. If a session cannot start, follow the screenshots below.</p>
+)}
 
 ## Problem and my contribution
 
