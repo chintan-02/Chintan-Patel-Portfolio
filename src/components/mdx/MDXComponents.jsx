@@ -187,6 +187,9 @@ export function CaseStudyHero({
 }
 
 export function EvidenceLink(props) {
+  if (props.href?.startsWith('#')) {
+    return <a className="font-semibold text-accent underline underline-offset-4" {...props} />;
+  }
   const isInternal = props.href?.startsWith('/');
   return isInternal ? (
     <Link

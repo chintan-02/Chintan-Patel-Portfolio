@@ -149,6 +149,8 @@ function articleMetadata(article) {
         '@context': 'https://schema.org',
         '@type': 'TechArticle',
         headline: article.title,
+        publisher: personReference(),
+        articleSection: article.tags[0],
         description: article.description,
         ...(article.datePublished ? { datePublished: article.datePublished } : {}),
         ...(article.dateModified ? { dateModified: article.dateModified } : {}),

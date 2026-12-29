@@ -1,117 +1,31 @@
-import { CaseStudyHero, MetricCard, ArchitectureBlock } from '../../components/mdx/MDXComponents.jsx';
+Ask PolicyGPT which version of a handbook controls and it can point to page 12 of the fictional example. Ask which password manager to use and it refuses. Both questions sound like workplace policy. Only one has a usable source in that handbook.
 
-<CaseStudyHero
-  label="Technical Writing"
-  meta="Published July 2026 · 5 min read"
-  title="Building an Evidence Gate: How to Stop a RAG System from Hallucinating"
-  description="How PolicyGPT moved beyond thresholded vector retrieval into calibrated answerability, controlled unsupported states, provider-resilient citation fallback, and a repeatable evaluation workflow."
-/>
+## Give the reader a page to check
 
-## The problem with naive RAG
+During ingestion the [chunker](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/app/services/chunking_service.py) keeps a link back to the page. The [default settings](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/app/core/config.py) allow 1,200 characters with up to 200 characters of overlap. Overlap can preserve a sentence split near a boundary. It can also fill multiple retrieval slots with nearly identical evidence.
 
-The common retrieval-augmented generation pattern is:
+Local embeddings support ChromaDB search. PostgreSQL tracks application records including document lifecycle. Asking a question searches the prepared index. It does not rerun PDF extraction or give the model a whole handbook to interpret from scratch.
 
-```text
-Embed the question
-→ retrieve the nearest chunks
-→ place them in a prompt
-→ let the model answer
-```
+## Decide whether a passage answers the question
 
-This works when the retrieved text directly supports the question.
+The nearest chunk is a candidate even when every available page is a poor match. I implemented the gate so that generation depends on what the retrieved text supports.
 
-The dangerous failure appears when the retrieved chunks are only topically related, numerically inconsistent, or unable to answer the request. A language model may still produce fluent prose because nothing in the architecture requires the evidence to prove answerability.
+The [confidence service](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/app/services/confidence_service.py) considers retrieval scores, lexical coverage and direct support. An unsupported material number or scope mismatch can veto an otherwise plausible match. Only moderate or strong evidence is answer-ready. These categories encode a decision rule. They give no statistical guarantee that an answer is true.
 
-For HR and compliance documents, a plausible but unsupported answer is worse than an explicit refusal.
+Imagine asking whether a policy guarantees **30 days** when the passage merely mentions leave. The passage can rank highly on topic while failing to establish the number. Asking a model to fill that gap would convert a retrieval miss into an apparent entitlement.
 
-## Retrieval similarity is not confidence
+## Preserve different failure states
 
-Vector similarity is a retrieval signal. It is not the probability that an answer is correct.
+| Evidence | Provider | What the reader gets |
+| --- | --- | --- |
+| Insufficient | No generation request needed | A refusal that identifies missing support |
+| Sufficient | Disabled or exhausted | Page citations to inspect directly |
+| Sufficient | Successful | Generated wording and the supporting passages |
 
-PolicyGPT evaluates answerability using several signals:
+The [generation service](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/app/services/answer_generation_service.py) supports Groq or OpenAI. A transient error can trigger bounded retries and a configured secondary provider can be tried. A permanent client error should not consume the same retry budget. The [tests](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/tests/test_answer_generation_service.py) cover both providers failing and citations remaining available.
 
-- top and average retrieval strength
-- retrieval margin
-- lexical coverage
-- numeric consistency
-- direct-support detection
-- scope and external-authority risk
+Calling either failure “no answer” would hide the next useful action. One reader needs a better source. The other can already read the source.
 
-Generation is allowed only when the combined evidence state is answer-ready.
+## How often does the gate get it right?
 
-<ArchitectureBlock steps={[
-  { title: "Embed question", description: "Local SentenceTransformer query embedding" },
-  { title: "Retrieve candidates", description: "Persistent ChromaDB evidence" },
-  { title: "Inspect support", description: "Scores, lexical coverage, numbers, direct support, and scope risk" },
-  { title: "Apply evidence gate", description: "Supported, provider-degraded, or unsupported" },
-  { title: "Generate when allowed", description: "Groq or OpenAI-compatible provider" },
-  { title: "Return traceable result", description: "Page citations, confidence reasons, or controlled refusal" }
-]} />
-
-## Three truthful outcomes
-
-PolicyGPT separates evidence quality from provider availability.
-
-### Supported evidence and provider available
-
-The system generates a response and attaches page-level citations.
-
-### Supported evidence and provider unavailable
-
-The evidence is still answer-ready. Instead of pretending the policy is unsupported, the system returns citation-only evidence and identifies the provider as degraded.
-
-### Unsupported evidence
-
-The evidence gate blocks generation and explains that the indexed documents do not provide enough support.
-
-This distinction is important because an LLM outage and missing policy evidence are different operational states.
-
-## The evaluation that replaced spot checks
-
-The original evidence gate was first tested with individual supported and unsupported questions. That was useful, but insufficient.
-
-PolicyGPT v0.3.0 now includes a versioned 16-case benchmark:
-
-- 11 expected-supported questions
-- 5 expected-unsupported questions
-- expected source pages
-- answer concepts
-- difficulty and category labels
-- per-case confidence and retrieval diagnostics
-- repeatable JSON and CSV artifacts
-
-<MetricCard
-  label="Provider-Disabled Release Run"
-  value="100% answer-readiness · 100% expected-page hit rate"
-  note="Across 16 controlled cases, the run recorded 100% fallback accuracy and 0 request errors. Supported questions returned citation-only evidence because generation was intentionally unavailable. Generated-answer quality was therefore not evaluated."
-/>
-
-The benchmark result does not prove production accuracy. It proves that, for this controlled dataset, the system correctly separated supported and unsupported requests, retrieved expected pages, and remained useful without a generation provider.
-
-## Why refusing to answer is a feature
-
-A controlled unsupported response gives the user an actionable boundary:
-
-- inspect the source document
-- reframe the question
-- upload the correct policy
-- escalate to a human owner
-
-That is safer than letting a model fill the gap with plausible language.
-
-## What the evidence gate still does not solve
-
-An evidence gate cannot guarantee that:
-
-- the source document is current
-- the policy itself is correct
-- the retrieved excerpt is interpreted correctly in every context
-- the benchmark represents all future documents
-- citations equal legal or compliance approval
-- the application is secure enough for production use
-
-Trustworthy RAG therefore requires document governance, larger human-reviewed evaluation, access control, monitoring, retention policies, and operational ownership in addition to retrieval and prompting.
-
-The main lesson is that hallucination control is not a single prompt instruction. It is an architecture that makes unsupported evidence, provider failure, citations, and evaluation visible as separate product states.
-
-The v0.3.0 results here document the provider-disabled release baseline. The case study shows the later generation-enabled holdout. [PolicyGPT Enterprise case study](/case-studies/policygpt-enterprise).
+The [local holdout analysis](/writing/rag-evaluation-beyond-demo) separates unsupported refusals from an answer that failed the scoring rule. One fictional handbook leaves important questions open. A plausible passage might concern the wrong jurisdiction, and strict checks can reject a valid paraphrase. I would test both errors before loosening the gate. The [cost model](/writing/policygpt-cost-10000-queries) also shows why provider calls alone are a poor measure of quality.

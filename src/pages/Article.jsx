@@ -3,10 +3,22 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { NotFound } from './NotFound.jsx';
 import { writingItems } from '../data/writing.js';
+import { projects } from '../data/projects.js';
+import { siteMeta } from '../data/siteMeta.js';
+import { CaseStudyHero } from '../components/mdx/MDXComponents.jsx';
 
 // Vite removes browser loaders from the server build. Only registered records can render.
 const loaders = import.meta.env.SSR ? {} : import.meta.glob('/src/content/writing/*.mdx');
 const lazyModules = Object.fromEntries(Object.entries(loaders).map(([path, load]) => [path, lazy(load)]));
+
+function ArticleContents({ children }) {
+  return (
+    <details className="mx-auto mb-8 max-w-[78ch]">
+      <summary className="cursor-pointer font-semibold text-accent">On this page</summary>
+      <nav aria-label="Article contents">{children}</nav>
+    </details>
+  );
+}
 
 function ContentFallback() {
   return (
@@ -31,6 +43,7 @@ export function Article({ articleModules: staticArticles }) {
 
   if (currentIndex < 0 || !ArticleComponent) return <NotFound />;
 
+  const article = writingItems[currentIndex];
   return (
     <section className="px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-[1040px]">
@@ -43,9 +56,21 @@ export function Article({ articleModules: staticArticles }) {
         </Link>
 
         <article className="prose-ai">
+          <CaseStudyHero
+            label={article.tags[0]}
+            title={article.title}
+            description={article.description}
+            meta={siteMeta.name + ' · ' + article.meta}
+          />
           <Suspense fallback={<ContentFallback />}>
-            <ArticleComponent />
+            <ArticleComponent components={{ ArticleContents }} />
           </Suspense>
+          <nav className="mt-10 flex flex-wrap gap-4" aria-label="Related case studies">
+            {article.projects.map(id => {
+              const project = projects.find(item => item.slug === id);
+              return <Link className="text-link" key={id} to={project.caseStudyUrl}>{project.title} case study →</Link>;
+            })}
+          </nav>
         </article>
 
         {(previousArticle || nextArticle) && (

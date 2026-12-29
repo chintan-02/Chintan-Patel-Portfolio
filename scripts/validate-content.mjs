@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { catalogProjects, projects, selectedProjects } from '../src/data/projects.js';
 import { areas, details, roadmap } from '../src/data/portfolioMap.js';
 import { portfolioRoles, roleEvidence } from '../src/data/roleEvidence.js';
-import { writingItems } from '../src/data/writing.js';
+import { fieldNotes, writingItems } from '../src/data/writing.js';
 import * as snapshots from '../src/data/projectEvidence.js';
 
 const publicFiles = folder => readdirSync(new URL('../src/content/' + folder, import.meta.url))
@@ -63,6 +63,14 @@ export function validateContent({
   unique(studies, 'caseStudyUrl');
   unique(studies, 'study');
   unique(articles, 'slug');
+  unique(articles, 'route');
+  unique(articles, 'title');
+  unique(articles, 'description');
+  unique(fieldNotes, 'slug');
+  assert.equal(fieldNotes.length, 3);
+  for (const note of fieldNotes) {
+    assert(note.summary && articles.some(item => item.slug === note.slug), 'invalid Field Note');
+  }
   unique(roles, 'id');
   for (const item of [...all, ...articles]) {
     assert(/^[a-z0-9-]+$/.test(item.slug), 'invalid slug ' + item.slug);
@@ -84,7 +92,17 @@ export function validateContent({
   }
   for (const item of articles) {
     assert.equal(item.route, '/writing/' + item.slug);
-    assert(item.title && item.description, item.slug);
+    assert(item.title.trim() && item.description.trim() && item.tags?.length &&
+      item.tags.every(tag => tag.trim()), 'incomplete article ' + item.slug);
+    assert(item.projects?.length && item.projects.every(id => studies.some(study => study.slug === id)),
+      'unknown article project ' + item.slug);
+    for (const date of [item.datePublished, item.dateModified]) {
+      if (date !== undefined) assert(/^\d{4}-\d{2}-\d{2}$/.test(date) &&
+        new Date(date).toISOString().startsWith(date), 'invalid article date');
+    }
+    if (item.datePublished && item.dateModified) {
+      assert(item.datePublished <= item.dateModified, 'article revision predates publication');
+    }
   }
   assert.deepEqual(publicFiles('case-studies'), studies.map(p => p.study + '.mdx').sort(), 'study MDX mismatch');
   assert.deepEqual(publicFiles('writing'), articles.map(a => a.slug + '.mdx').sort(), 'article MDX mismatch');

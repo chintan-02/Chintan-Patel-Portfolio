@@ -4,11 +4,11 @@ import test from 'node:test';
 import { PRERENDER_ROUTES, CASE_STUDY_ROUTES } from './case-study-metadata.mjs';
 import { validateContent, validateSelectedWork } from './validate-content.mjs';
 import { maps } from '../src/components/ui/architectureMaps.js';
-import { validateFinalPage } from './validate-case-study-html.mjs';
+import { validateFinalPage, validateLinks } from './validate-case-study-html.mjs';
 import { projects, selectedProjects, catalogProjects } from '../src/data/projects.js';
 import { areas, details, roadmap } from '../src/data/portfolioMap.js';
 import { portfolioRoles, roleEvidence } from '../src/data/roleEvidence.js';
-import { writingItems } from '../src/data/writing.js';
+import { fieldNotes, writingItems } from '../src/data/writing.js';
 import * as snapshots from '../src/data/projectEvidence.js';
 import { metadataForPath, pageTags } from '../src/data/routeMetadata.js';
 import { siteMeta } from '../src/data/siteMeta.js';
@@ -16,11 +16,30 @@ import { siteMeta } from '../src/data/siteMeta.js';
 test('public inventory and role evidence are complete', () => {
   validateContent();
   assert.equal(projects.length, 5);
-  assert.equal(writingItems.length, 13);
+  // Previously published destinations must survive additions to the collection.
+  for (const slug of [
+    'regimpact-secure-ai-companion',
+    'regimpact-human-ai-evaluation',
+    'regimpact-azure-deployment',
+    'policygpt-cost-10000-queries',
+    'lightgbm-vs-xgboost',
+    'clinical-nlp-safety-layer',
+    'rag-evaluation-beyond-demo',
+    'model-registry-to-fastapi',
+    'resume-intelligence-multi-signal',
+    'evidence-gated-rag',
+    'explainable-ai-in-practice',
+    'model-evaluation',
+    'data-drift'
+  ]) assert.ok(writingItems.some(item => item.route === '/writing/' + slug), slug);
   assert.equal(roadmap.filter(p => p.maturity === 'foundation').length, 2);
   assert.equal(roadmap.filter(p => p.maturity === 'planned').length, 2);
   assert.equal(portfolioRoles.flatMap(r => r.evidence).length, 14);
-  assert.equal(new Set(PRERENDER_ROUTES).size, 25);
+  assert.equal(PRERENDER_ROUTES.length, new Set(PRERENDER_ROUTES).size);
+  assert.deepEqual(new Set(PRERENDER_ROUTES), new Set([
+    '/', '/projects', '/engineering', '/writing', '/about', '/privacy', '/contact',
+    ...projects.map(p => p.caseStudyUrl), ...writingItems.map(item => item.route)
+  ]));
 });
 
 test('changing home order and selection preserves Work membership, order and capture scope', () => {
@@ -282,4 +301,72 @@ test('study workflows retain their ordered steps and established section IDs', (
     assert.equal(list.match(/>Stage</g)?.length, count, title);
   }
   assert.doesNotMatch(output('/case-studies/policygpt-enterprise'), /0\d · (Supported|Degraded|Rejected)/);
+});
+
+for (const [name, patch, error] of [
+  ['duplicate article slug', { slug: writingItems[1].slug }, /duplicate slug/],
+  ['duplicate article route', { route: writingItems[1].route }, /duplicate route/],
+  ['duplicate summary', { description: writingItems[1].description }, /duplicate description/],
+  ['missing article category', { tags: [] }, /incomplete article/],
+  ['invalid case reference', { projects: ['unknown'] }, /unknown article project/],
+  ['impossible publication day', { datePublished: '2026-02-30' }, /invalid article date/],
+  ['backdated revision', { datePublished: '2026-07-02', dateModified: '2026-07-01' }, /predates/]
+]) {
+  test('rejects ' + name, () => assert.throws(() => validateContent({ articles: first(writingItems, patch) }), error));
+}
+
+test('static links resolve against the destination document, including cross-page fragments', () => {
+  const pages = href => new Map([
+    ['/', '<a href="' + href + '">Read</a><p id="local"></p>'],
+    ['/writing/test', '<h2 id="target"></h2>']
+  ]);
+  validateLinks(pages('/writing/test#target'));
+  assert.throws(() => validateLinks(pages('/writing/unknown')), /unknown page/);
+  assert.throws(() => validateLinks(pages('/writing/test#local')), /missing fragment/);
+});
+
+test('article summaries, dates, author, section links and case references survive prerendering', () => {
+  for (const item of writingItems) {
+    const html = output(item.route);
+    const body = html.split('<article class="prose-ai">')[1].split('</article>')[0];
+    const data = metadataForPath(item.route).structuredData[0];
+    assert.equal(data.headline, item.title);
+    assert.equal(data.publisher.name, siteMeta.name);
+    assert.equal(data.author.name, siteMeta.name);
+    assert.equal(data.datePublished, item.datePublished);
+    assert.equal(data.dateModified, item.dateModified);
+    for (const text of [data.description, data.headline, data.author.name, item.meta, data.articleSection]) {
+      assert.ok(body.includes(text), item.slug + ' missing ' + text);
+    }
+    const ids = [...body.matchAll(/<h2 id="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(ids.length && ids.length === new Set(ids).size, item.slug);
+    assert.deepEqual([...body.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), ids);
+    for (const id of item.projects) {
+      assert.ok(body.includes('href="' + projects.find(p => p.slug === id).caseStudyUrl + '"'));
+    }
+  }
+});
+
+test('Field Notes and archive link to their registered articles in order', () => {
+  const links = html => [...html.matchAll(/href="\/writing\/([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(links(output('/').split('id="field-notes"')[1].split('</section>')[0]), fieldNotes.map(n => n.slug));
+  assert.deepEqual(links(output('/writing')), writingItems.map(n => n.slug));
+});
+
+test('article results use shared snapshots with their limits', () => {
+  const { holdout, checker, walkthrough, registry, staging } = snapshots;
+  for (const [slug, scope, ...facts] of [
+    ['rag-evaluation-beyond-demo', 'fictional', holdout.passed, holdout.declined],
+    ['resume-intelligence-multi-signal', 'synthetic', checker.blocked, checker.falsePositives],
+    ['product-finder-agent-constraints', 'repeats', walkthrough.conversations, walkthrough.turns],
+    ['lightgbm-vs-xgboost', 'SAIT', registry.accuracy, registry.testSize, registry.weightedF1],
+    ['regimpact-azure-deployment', 'staging', staging.date, staging.url]
+  ]) {
+    const body = output('/writing/' + slug).split('<article class="prose-ai">')[1].split('</article>')[0];
+    const source = readFileSync('src/content/writing/' + slug + '.mdx', 'utf8');
+    assert.ok(body.includes(scope), slug);
+    for (const fact of facts) {
+      assert.ok(body.includes(fact) && !source.includes(fact), slug + ' must reference ' + fact);
+    }
+  }
 });

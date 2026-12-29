@@ -150,8 +150,28 @@ export function validateFinalPage(route, html) {
   assert(headings[0][1].replace(/<[^>]+>/g, '').trim(), 'empty primary heading');
 }
 
+export function validateLinks(pages) {
+  const targets = new Map();
+  for (const [route, html] of pages) {
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => decodeHtml(m[1]));
+    targets.set(route, new Set(ids));
+  }
+  for (const [route, html] of pages) {
+    for (const [tag] of html.matchAll(/<a\s[^>]*>/gi)) {
+      const { href } = parseAttributes(tag);
+      if (href == null) continue;
+      const url = new URL(href, SITE_URL + route);
+      if (url.origin !== SITE_URL || url.pathname === '/Chintan_Patel_Resume.pdf') continue;
+      const ids = targets.get(url.pathname);
+      assert(ids, route + ' links to unknown page ' + href);
+      if (url.hash) assert(ids.has(decodeURIComponent(url.hash.slice(1))), route + ' missing fragment ' + href);
+    }
+  }
+}
+
 async function validateBuild(shellOnly) {
   const errors = [];
+  const pages = new Map();
   const shell = shellOnly ? stripCrawlerMetadata(await readFile(SOURCE_HTML, 'utf8')) : null;
   const routes = shellOnly ? CASE_STUDY_ROUTES : PRERENDER_ROUTES.map(route => ({
     route, output: route === '/' ? SOURCE_HTML : `dist${route}/index.html`
@@ -164,6 +184,7 @@ async function validateBuild(shellOnly) {
         assert.equal(stripCrawlerMetadata(html), shell, 'Vite application shell differs from home');
       } else {
         validateFinalPage(item.route, html);
+        pages.set(item.route, html);
       }
     } catch (error) {
       errors.push(`${item.output}: ${error.message}`);
@@ -174,6 +195,8 @@ async function validateBuild(shellOnly) {
     const profile = await readFile('dist/profile/index.html', 'utf8');
     assert.equal(profile, await readFile('public/profile/index.html', 'utf8'), 'static profile changed during build');
     validateProfile(profile);
+    pages.set('/profile/', profile);
+    if (!errors.length) validateLinks(pages);
     const sitemap = await readFile('dist/sitemap.xml', 'utf8');
     assert.equal(sitemap, await readFile('public/sitemap.xml', 'utf8'), 'refresh public/sitemap.xml from the generated sitemap');
     const robots = await readFile('dist/robots.txt', 'utf8');

@@ -17,6 +17,30 @@ function tableLabels() {
   };
 }
 
+// Build one set of heading IDs and contents links for static and lazy article renders.
+function articleContents() {
+  return (tree, file) => {
+    if (!file.path.includes('/content/writing/')) return;
+    const links = [];
+    const ids = new Set();
+    for (const node of tree.children) {
+      if (node.type !== 'heading' || node.depth !== 2) continue;
+      const title = node.children.map(part => part.value).join('');
+      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (!id || ids.has(id)) file.fail('Missing or duplicate writing anchor ' + id, node);
+      ids.add(id);
+      node.data = { hProperties: { id, tabIndex: -1 } };
+      links.push({ type: 'listItem', children: [{ type: 'paragraph', children: [
+        { type: 'link', url: '#' + id, children: [{ type: 'text', value: title }] }
+      ] }] });
+    }
+    if (links.length) tree.children.unshift({
+      type: 'mdxJsxFlowElement', name: 'ArticleContents', attributes: [],
+      children: [{ type: 'list', ordered: false, children: links }]
+    });
+  };
+}
+
 export default defineConfig({
   build: { manifest: '.prerender/client.json' },
   server: {
@@ -45,7 +69,7 @@ export default defineConfig({
       enforce: 'pre',
       ...mdx({
         providerImportSource: '@mdx-js/react',
-        remarkPlugins: [remarkGfm, tableLabels]
+        remarkPlugins: [remarkGfm, tableLabels, articleContents]
       })
     },
     react(),

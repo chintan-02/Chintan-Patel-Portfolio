@@ -264,11 +264,11 @@ The portfolio includes an MDX-based technical writing section tied directly to p
 
 Current topics include:
 
-- LightGBM versus XGBoost
-- evidence-gated RAG
-- explainable AI in practice
-- model evaluation beyond accuracy
-- data drift and production monitoring
+- FastAPI uploads, transactional outboxes and worker recovery
+- single-agent tool constraints and user consent
+- evidence-gated RAG and provider failure
+- LightGBM selection, class-level errors and human review
+- historical Azure staging and proposed drift monitoring
 
 The writing section is intended to demonstrate:
 
@@ -673,15 +673,10 @@ src/content/case-studies/your-project.mdx
 
 ### Add a technical article
 
-1. Create an MDX file:
-
-```text
-src/content/writing/your-article.mdx
-```
-
-2. Add its metadata to `src/data/writing.js`.
-
-3. Register it in the article route map.
+1. Keep private drafts outside the public content tree. For a public article, create `src/content/writing/your-article.mdx`. Start with the body. The reader supplies the hero and generates contents links from unique, plain-text H2 headings.
+2. In `src/data/writing.js`, use the filename stem as the stable slug. Supply a unique title and description, tags and published project slugs in `projects`. Use evidenced publication and revision dates only. The route, archive, metadata and prerender list derive from the record.
+3. Link to primary evidence and reuse metrics from `src/data/projectEvidence.js`. Check the limitations and attribution in the article and its summary. Curate exactly three `fieldNotes` independently of archive order.
+4. Build with `uv run --isolated --python 3.12 --with-requirements requirements.txt npm run check`. For a new URL, inspect the generated `dist/sitemap.xml` when the final check flags the stale mirror. Update `public/sitemap.xml` to match the reviewed output, rerun the check and run `npm run test:meta`. Verify direct entry, section links and Back in the production preview.
 
 ### Update the resume
 
