@@ -167,25 +167,27 @@ export function CaseStudyHero({
   );
 }
 
+export function EvidenceLink(props) {
+  const isInternal = props.href?.startsWith('/');
+  return isInternal ? (
+    <Link
+      className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
+      to={props.href}
+    >
+      {props.children}
+    </Link>
+  ) : (
+    <a
+      className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
+      target="_blank"
+      rel="noopener noreferrer"
+      {...props}
+    />
+  );
+}
+
 export const mdxComponents = {
-  a: (props) => {
-    const isInternal = props.href?.startsWith('/');
-    return isInternal ? (
-      <Link
-        className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
-        to={props.href}
-      >
-        {props.children}
-      </Link>
-    ) : (
-      <a
-        className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
-        target="_blank"
-        rel="noopener noreferrer"
-        {...props}
-      />
-    );
-  },
+  a: EvidenceLink,
   table: ResponsiveTable,
   pre: (props) => <pre {...props} tabIndex={0} />,
   MetricCard,

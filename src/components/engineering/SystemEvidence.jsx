@@ -152,7 +152,7 @@ export function SystemEvidence() {
             { label: 'ESI 3 → 5', value: registry.downgrade, detail: 'Of true ESI 3 cases' },
             { label: 'ESI 3 → 5 count', value: registry.count, detail: 'Offline predictions' },
           ]}
-          note="LightGBM v2 registry · 8af95ea. The model card reports different values. Split and run reconciliation is pending. Educational use only, without clinical validation."
+          note="LightGBM v2 registry · 8af95ea. The model card reflects an earlier experiment. API parity remains unverified. Educational use only, without clinical validation."
         />
         <div className="evidence-links">
           <Source href={registry.url}>Inspect the registry</Source>

@@ -1,10 +1,11 @@
-import { CaseStudyHero, MetricCard, ArchitectureBlock, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
+import { registry } from '../../data/projectEvidence.js';
+import { EvidenceLink, CaseStudyHero, MetricCard, ArchitectureBlock, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
 <CaseStudyHero
   label="Technical Writing"
   meta="Published July 2026 · 12 min read"
   title="Building TriageAI’s ESI 3/4/5 Model: Why LightGBM Won"
-  description="An end-to-end account of how I scoped the clinical task, created a leakage-safe pipeline, engineered 273 runtime features, compared model families, tuned safety-sensitive decisions, evaluated calibration, and packaged the final LightGBM registry for FastAPI."
+  description="How our SAIT capstone team compared models, checked errors by class and selected a LightGBM registry. My contribution was integrating the model into the review workflow."
 />
 
 <TechStackBlock items={["Python", "Pandas", "Scikit-learn", "LightGBM", "XGBoost", "Neural Networks", "Model Evaluation", "FastAPI"]} />
@@ -39,7 +40,7 @@ The source dataset contained **366,890 emergency-department records and 972 sour
 
 The first phase was exploratory analysis, not model fitting.
 
-I examined:
+The analysis covered these factors.
 
 - class distribution across ESI 3, 4, and 5
 - missing-value patterns
@@ -51,7 +52,7 @@ I examined:
 
 The classes were imbalanced, with ESI 3 much more common than ESI 5. That meant a model could achieve acceptable accuracy while still underperforming on the minority class.
 
-I therefore treated accuracy as one useful measure—not the final selection rule.
+Accuracy alone would hide those errors.
 
 ## 2. Defining the evaluation contract
 
@@ -71,7 +72,7 @@ A higher-accuracy candidate was not automatically better if it increased this do
 
 ## 3. Building a leakage-safe pipeline
 
-I rebuilt the workflow around a strict separation:
+The final notebook separates fitting from evaluation.
 
 ```text
 Raw records
@@ -87,7 +88,7 @@ This ordering matters.
 
 If imputation, encoding, scaling, vocabulary construction, or threshold selection uses information from validation or test data, the final metrics can become overly optimistic.
 
-I also removed or avoided context-sensitive fields that were not appropriate for the intended workflow, including variables that could introduce fairness, trust, or governance concerns without a clear clinical justification.
+The runtime feature builder excludes post-triage fields such as disposition and outcomes.
 
 The purpose was not to claim that bias had been eliminated. It was to reduce avoidable risk and keep the model contract more defensible.
 
@@ -166,17 +167,17 @@ LightGBM produced the strongest practical combination of:
 - straightforward artifact loading
 - explanation-ready feature importance
 
-XGBoost was a serious candidate, but the final decision was not based on brand preference. LightGBM fit this dataset and deployment workflow better.
+The <EvidenceLink href={registry.comparisonUrl}>archived comparison</EvidenceLink> ranks the earlier LightGBM V2 experiment ahead of tuned XGBoost. The model card uses that earlier snapshot. The <EvidenceLink href={registry.notebookUrl}>safety-tuned notebook</EvidenceLink> records a separate test result. Combining the newer score with the archived baseline would misstate the comparison.
 
 <MetricCard
   label="Final LightGBM V2 Registry"
-  value="78.32% accuracy · 0.68% unsafe downgrade rate"
-  note="Macro F1: 70.37%. Weighted F1: 78.88%. ESI 5 F1: 54.70%. Runtime scope: ESI 3/4/5 with 273 features."
+  value={`${registry.accuracy} accuracy · ${registry.downgrade} ESI 3-to-5 error rate`}
+  note={`Offline test. Macro F1 ${registry.macroF1}, weighted F1 ${registry.weightedF1} and ESI 5 F1 ${registry.esi5F1}. The denominator for downgrades is ${registry.trueEsi3} true ESI 3 cases.`}
 />
 
 ## 8. Safety-sensitive decision tuning
 
-The final candidate used a tuned ESI 5 decision policy rather than blindly accepting every raw class maximum.
+In the final notebook, ESI 5 requires a score of at least 0.60. Below that threshold the choice is between ESI 3 and 4. The <EvidenceLink href={registry.predictionUrl}>FastAPI selector</EvidenceLink> instead falls back to the maximum across all three classes. That difference can change a prediction. The registry results measure the offline notebook only.
 
 The source-of-truth training workflow recorded:
 
@@ -193,7 +194,7 @@ This separation prevented the test set from becoming another tuning dataset.
 
 ## 9. Evaluating calibration without deploying it blindly
 
-I evaluated:
+The calibration report compares three approaches.
 
 - raw LightGBM probabilities
 - Platt calibration
@@ -264,7 +265,7 @@ This separation prevents an old experiment from being mistaken for the deployed 
 It also makes the project easier to explain:
 
 ```text
-experiments answer: what did I try?
+experiments show which alternatives the team explored
 source of truth answers: what was selected?
 model registry answers: what does the backend load?
 ```
@@ -278,7 +279,7 @@ Clinical note or structured intake
 → clinician-reviewed structured fields
 → reproducible feature builder
 → LightGBM ESI 3/4/5 prediction
-→ explicit safety-rule escalation
+→ separate rules can escalate to ESI 2
 → probability and explanation view
 → clinician accept / override / needs review
 → server-side audit trail

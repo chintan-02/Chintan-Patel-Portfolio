@@ -14,7 +14,7 @@ export const roleEvidence = {
   hybrid: {
     projectSlug: 'regimpact-ai', label: 'Hybrid search & review', category: 'Retrieval engineering',
     title: 'Hybrid retrieval for regulatory review',
-    summary: 'Section-level change detection, obligation analysis, and keyword-plus-vector retrieval support proposed control mappings.',
+    summary: 'Hybrid search finds relevant sections. A separate token-overlap score ranks possible controls for each obligation.',
     decision: 'Keep source lineage attached to proposed impacts and require authorized human review before consequential decisions.',
     proof: 'Inspect the retrieval implementation and how the reviewer workflow preserves source lineage from a changed section to a proposed control.',
     boundary: 'Verified local reviewer workflow with historical Azure staging validation. Analysts review proposed mappings.',
@@ -94,8 +94,8 @@ export const roleEvidence = {
     title: 'Safety-sensitive evaluation for triage routing',
     summary: 'The final 273-feature LightGBM V2 registry targets ESI 3/4/5. Explicit safety rules handle higher-acuity escalation outside the classifier.',
     decision: 'Evaluate macro F1, ESI 5 performance, unsafe downgrades, and calibration separately. The selected model retained raw scores after calibrated candidates missed class-level guardrails.',
-    proof: `The case study links final registry metrics: ${registry.macroF1} macro F1, ${registry.esi5F1} ESI 5 F1, and ${registry.downgrade} true ESI 3 cases predicted as ESI 5.`,
-    boundary: 'Offline evaluation of the selected model. The demo uses raw model scores and requires a clinical review step.',
+    proof: `The offline registry reports ${registry.macroF1} macro F1, ${registry.esi5F1} ESI 5 F1, and ${registry.downgrade} of true ESI 3 cases predicted as ESI 5.`,
+    boundary: 'The model card describes an earlier run. API parity remains unverified. Synthetic demo inputs require clinician review.',
     stack: ['LightGBM', 'Feature engineering', 'Error analysis', 'Calibration'],
     writingUrl: '/writing/lightgbm-vs-xgboost', writingLabel: 'Read the model-selection walkthrough'
   }

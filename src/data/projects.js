@@ -123,7 +123,7 @@ export const projects = [
     category: 'Healthcare AI',
     title: 'TriageAI',
     subtitle: 'Clinical Intake & ESI Care Routing Assistant',
-    status: 'Live educational demo · Cloud Run + PostgreSQL',
+    status: 'Educational demo · Cloud Run + PostgreSQL',
     featured: true,
     featuredOrder: 2,
     proofHighlight: {
@@ -166,9 +166,9 @@ export const projects = [
     problem:
       'Emergency intake requires more than a model label. Clinical notes and structured data must be reviewable, higher-risk signals need transparent escalation, clinicians must remain the final authority, and every meaningful action should be traceable.',
     contribution:
-      'Built the evaluated ML and review-first React/FastAPI workflow, then deployed authenticated private workspaces on Cloud Run with PostgreSQL migrations, private PDF storage, bounded demo cleanup, and verified operational alerts.',
+      'I integrated LightGBM into our SAIT team’s React and FastAPI review workflow. Clinicians can confirm intake fields and override a routing suggestion.',
     outcome:
-      `Evaluated the final LightGBM V2 workflow on the ESI 3/4/5 scope with 78.32% accuracy, ${registry.macroF1} Macro F1, ${registry.esi5F1} ESI 5 F1, and a ${registry.downgrade} unsafe ESI 3-to-5 downgrade rate.`,
+      `The offline LightGBM V2 registry reports ${registry.accuracy} accuracy, ${registry.macroF1} macro F1 and ${registry.esi5F1} ESI 5 F1. It classified ${registry.downgrade} of true ESI 3 test cases as ESI 5.`,
     stack: [
       'Python',
       'FastAPI',
@@ -203,8 +203,8 @@ export const projects = [
       'Uptime + Failure Alerts'
     ],
     metrics: [
-      { value: '78.32%', label: 'Accuracy' },
-      { value: '70.4%', label: 'Macro F1 · ESI 3/4/5 test set' },
+      { value: registry.accuracy, label: 'Offline accuracy' },
+      { value: registry.macroF1, label: 'Macro F1 · ESI 3/4/5 test set' },
       { value: registry.esi5F1, label: 'ESI 5 F1' },
       { value: registry.downgrade, label: 'ESI 3 → 5 under-triage · lower is better' }
     ],
@@ -416,7 +416,7 @@ export const projects = [
         { value: 'Netlify', label: 'Frontend deployment' }
       ],
       stack: ['Google ADK', 'Gemini', 'FastAPI', 'React', 'Cloud Run'],
-      scope: 'Live portfolio deployment · deterministic Python owns authoritative filtering'
+      scope: 'Sample catalogue · Python validates filters and selects matches'
     },
     description:
       'Carries shopping constraints across turns and checks matches against a fixed catalogue.',
@@ -425,7 +425,7 @@ export const projects = [
     contribution:
       'Built a single Google ADK agent for intent interpretation while keeping authoritative category and price filtering in deterministic Python services exposed through FastAPI.',
     outcome:
-      `Deployed the containerized backend to Google Cloud Run and the React frontend to Netlify, with the Gemini key stored in Google Secret Manager and a hosted evaluation that passed ${walkthrough.conversations.replace('/', ' of ')} scripted conversations across 25 turns.`,
+      `Deployed the containerized backend to Google Cloud Run and the React frontend to Netlify, with the Gemini key stored in Google Secret Manager and a hosted evaluation that passed ${walkthrough.conversations.replace('/', ' of ')} scripted conversations with ${walkthrough.turns} turns.`,
     stack: [
       'Google ADK',
       'Gemini',

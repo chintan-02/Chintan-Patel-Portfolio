@@ -66,7 +66,7 @@ export const details = {
     decision:
       'After classification, separate rules can escalate a high-acuity case to ESI 2. Routing uses the resulting level. A clinician can override the suggestion with a reason.',
     limit:
-      'The educational demo supports clinician sign-off on synthetic inputs. Offline testing showed weaker ESI 5 performance. Registry and model-card scores differ. No clinical validation.',
+      'The educational demo supports clinician sign-off on synthetic inputs. Offline testing showed weaker ESI 5 performance. Scores differ from the earlier model-card run. No clinical validation.',
     links: [
       ['Registry evidence', '/engineering#registry-results'],
       ['Model comparison', article('lightgbm-vs-xgboost')],
@@ -133,7 +133,7 @@ export const details = {
       'Audit records',
     ],
     decision:
-      'Hybrid search proposes controls. FastAPI checks permissions. An authorized reviewer makes the decision and records a reason.',
+      'Hybrid search finds sections. Token overlap ranks controls. FastAPI checks reviewer permissions before saving a decision and reason.',
     limit:
       'A local test denied a Viewer write on synthetic data (HTTP 403). Blinded evaluation used one human reference. Independent second review and adjudication remain pending. The v0.5.0 run verifies Azure staging on 2 September 2026 only.',
     links: [

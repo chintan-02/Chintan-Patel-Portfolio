@@ -7,7 +7,8 @@ export const imageVariants = {
   "/images/case-studies/triageai/01-command-center.png": {
     "width": 2944,
     "height": 1428,
-    "base": "/images/responsive/triage-dashboard"
+    "base": "/images/responsive/triage-dashboard",
+    "webpWidths": [640, 1280, 2944]
   },
   "/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png": {
     "width": 1600,

@@ -1,5 +1,5 @@
 import { staging } from '../../data/projectEvidence.js';
-import { ArchitectureBlock, CaseStudyHero, MetricCard, StatusBadges, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
+import { VisualFlow, CaseStudyHero, MetricCard, StatusBadges, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 
 <CaseStudyHero
@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/Button.jsx';
   meta="Locally verified reviewer walkthrough · v0.5.0 Azure staging evidence"
   badges={["Analyst-assurance platform", "Human approval required", "Production intentionally unapproved"]}
   title="RegImpact AI — Regulatory Change Impact & Controls Assurance"
-  description="An evidence-linked regulatory intelligence platform that versions source documents, detects section-level changes, identifies obligation candidates, retrieves relevant controls, and routes uncertain or consequential findings to authorized reviewers."
+  description="An evidence-linked regulatory intelligence platform that versions source documents, detects section-level changes, identifies obligation candidates, ranks candidate controls, and routes uncertain or consequential findings to authorized reviewers."
   links={[
     { label: 'GitHub', href: 'https://github.com/chintan-02/regimpact-ai', external: true },
     { label: 'v0.5.0 Release', href: 'https://github.com/chintan-02/regimpact-ai/releases/tag/v0.5.0', external: true },
@@ -33,13 +33,13 @@ RegImpact was therefore designed as an **analyst-assurance platform**, not a reg
 
 ## Product workflow
 
-<ArchitectureBlock steps={[
+<VisualFlow title="Review Workflow" steps={[
   { title: "Regulatory sources", description: "Monitored documents enter through scheduled, guarded retrieval" },
   { title: "Immutable versions", description: "Normalized content identity and source lineage are preserved" },
   { title: "Section change detection", description: "Added, modified, and removed sections are identified deterministically" },
   { title: "Obligation analysis", description: "Evidence-linked candidates expose confidence and source support" },
-  { title: "Hybrid retrieval", description: "Full-text and pgvector signals are fused for control discovery" },
-  { title: "Control mapping", description: "Ranked candidates expose ambiguity, evidence, and lineage" },
+  { title: "Hybrid retrieval", description: "Full-text and pgvector search find relevant source sections" },
+  { title: "Control mapping", description: "Token overlap ranks control versions and flags close matches" },
   { title: "Policy gates", description: "Insufficient evidence or consequential actions require explicit review" },
   { title: "Authorized reviewer", description: "Accepted, rejected, deferred, or unmapped decisions require rationale" },
   { title: "Audit trail", description: "Decision history remains durable and append-only" }
@@ -57,13 +57,13 @@ The Analyst traced the extracted obligation to version 2, page 43, and deferred 
 
 ![Read-only Viewer detail showing the source evidence and saved deferred analyst decision](/images/regimpact-walkthrough/viewer-review.png)
 
-The [authenticated API walkthrough](https://github.com/chintan-02/regimpact-ai/blob/main/apps/api/tests/test_reviewer_walkthrough.py) passed five local runs and checked that a Viewer write returns HTTP 403. The [v0.5.0 release audit](https://github.com/chintan-02/regimpact-ai/blob/main/docs/release-audit-v0.5.md) records the earlier Azure staging deployment.
+The read-only screen shows what a Viewer sees. The [authenticated API test](https://github.com/chintan-02/regimpact-ai/blob/main/apps/api/tests/test_reviewer_walkthrough.py) runs five fresh-data trials to check enforcement separately. The Viewer could read the decision (HTTP 200), but an attempted write returned HTTP 403. The test also checks the saved analyst decision and its audit event.
 
 ## Architecture
 
 RegImpact is a modular monolith with independently executed web, API, worker, dispatcher, scheduler, and migration workloads. The verified v0.5.0 release used five Container Apps; the current staging design keeps API, web, and worker as apps while dispatcher and scheduler run as bounded scheduled Container Apps Jobs.
 
-<ArchitectureBlock steps={[
+<VisualFlow presentation="components" steps={[
   { title: "Next.js analyst console", description: "Reviewer-facing workflows and protected operational views" },
   { title: "FastAPI service", description: "Typed APIs, domain logic, policy gates, authentication, and workflow state" },
   { title: "PostgreSQL + pgvector", description: "System of record, lineage, workflow state, audit events, lexical and vector retrieval" },
@@ -73,18 +73,20 @@ RegImpact is a modular monolith with independently executed web, API, worker, di
   { title: "Application Insights + Log Analytics", description: "Structured operational telemetry and trace correlation" }
 ]} />
 
-PostgreSQL owns tenants, metadata, lineage, workflow state, and audit events. Blob Storage owns immutable source bytes. Search indexes and embeddings are treated as derived projections that can be rebuilt.
+The scheduler claims sources due for a check. PostgreSQL records the work and a pending event in one transaction. A dispatcher publishes that event to Redis for a Dramatiq worker. If the queue is unavailable after commit, the dispatcher can retry from the durable outbox. A lease limits which worker can finish an ingestion job. Failed or dead-lettered jobs can be replayed.
+
+Blob Storage holds source bytes. An unchanged content hash avoids a redundant version. For a new version, the service matches sections by stable key and compares headings and text. A change of key can therefore appear as a removal and an addition. Rules flag language such as “must” or “shall” and retain the supporting text for review.
 
 ## Retrieval and decision design
 
-The current release deliberately favors explainable, testable components for high-consequence decisions.
+An analyst needs to find supporting clauses and decide which controls deserve review. Those are two separate ranking problems.
 
 - PostgreSQL full-text search provides lexical retrieval.
 - pgvector cosine similarity provides semantic retrieval.
-- Reciprocal-rank fusion combines the two result sets.
+- [Section search](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/retrieval.py) combines the two rankings using reciprocal-rank fusion. This avoids comparing raw text scores directly with vector distances.
 - Results remain tenant-scoped and preserve citation and embedding-model lineage.
 - Obligation candidates expose evidence and explainable confidence features.
-- Control mappings preserve ranked candidates, ambiguity, unmapped states, and evaluation lineage.
+- [Control mapping](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/control_mapping.py) divides the number of shared tokens by the number of distinct tokens across the two sets. A gap below 0.08 between the top two scores flags ambiguity. Shared terms can explain a suggestion, but they cannot prove that a control meets the obligation.
 - Low-confidence or policy-sensitive outcomes route to authorized human review.
 
 The design principle is:
@@ -102,7 +104,7 @@ Review decisions support:
 - deferred
 - confirmed unmapped
 
-Rationale is mandatory, stale-update protection prevents silently overwriting newer decisions, and creator/approver separation prevents one actor from unilaterally proposing and approving a consequential change.
+FastAPI validates the request and takes the organization and actor from the authenticated principal. The write endpoint requires reviewer permissions, a rationale and the expected revision. A stale revision fails so a second reviewer cannot silently overwrite a newer decision. The decision and audit event are recorded together. The separate policy-gated workflow also enforces creator and approver separation.
 
 <StatusBadges
   built={[
@@ -148,9 +150,9 @@ The reliability model includes:
 - W3C trace context
 - metrics, Application Insights, and Log Analytics
 
-## Azure delivery architecture
+<h2 id="azure-delivery-architecture" tabIndex={-1}>Azure delivery</h2>
 
-<ArchitectureBlock steps={[
+<VisualFlow title="Azure Deployment Pipeline" steps={[
   { title: "GitHub Actions + OIDC", description: "Passwordless deployment identity into protected staging" },
   { title: "Bicep validation and deployment", description: "Infrastructure is compiled and deployed from versioned code" },
   { title: "Commit-addressed container images", description: "API and web images are published immutably and reused by worker/jobs" },
@@ -167,7 +169,7 @@ The first verified Azure release proved that the system could be deployed repeat
 
 Azure cost analysis showed a continuous-spend pattern across always-on Container Apps, managed Redis, PostgreSQL, and telemetry. Instead of treating that as a billing-only problem, I changed the execution and deployment model.
 
-<ArchitectureBlock steps={[
+<VisualFlow title="Staging Workflow" steps={[
   { title: "Provision temporary staging", description: "Create the full Azure resource group from Bicep only when validation is needed" },
   { title: "Run migrations", description: "Database schema changes complete before application promotion" },
   { title: "Validate the complete system", description: "Exercise public readiness, internal API dependencies, background workloads, and version checks" },
@@ -209,7 +211,7 @@ The objective was not simply to make Azure cheaper. It was to preserve **real de
   ))}
 </div>
 
-The verified v0.5.0 release evidence records:
+The [release audit](https://github.com/chintan-02/regimpact-ai/blob/main/docs/release-audit-v0.5.md) covers Azure staging on **2 September 2026**. The test count and readiness response belong to that release. They establish neither current availability nor production approval.
 
 - successful GitHub Actions run **33695340705**
 - immutable deployment commit <strong className="[overflow-wrap:anywhere]">3b3d90ade4b75c845395a390b00cd3d0ba20d1d0</strong>
@@ -220,7 +222,7 @@ The verified v0.5.0 release evidence records:
 - public readiness response `{"status":"ready","version":"0.5.0"}`
 - retained artifact `deployment-evidence-3b3d90ade4b75c845395a390b00cd3d0ba20d1d0`
 
-The post-release cost-control redesign is intentionally described separately from that immutable release evidence. Current `main` uses three Container Apps plus scheduled dispatcher/scheduler jobs and tears down staging by default after validation.
+The later cost-control design uses three Container Apps plus scheduled dispatcher and scheduler jobs. Staging is torn down by default after validation.
 
 <MetricCard
   label="Release boundary"
@@ -256,19 +258,7 @@ These fixes are encoded in infrastructure and workflow code, making the successf
 
 ## Product visuals
 
-Fresh sanitized v0.5.0 staging captures are intentionally still pending.
-
-The repository already defines the approved capture sequence:
-
-1. operations overview
-2. source registry
-3. old-versus-new change evidence
-4. obligation review
-5. control mapping
-6. reviewer decision and audit history
-7. Azure release evidence
-
-The capture standard requires synthetic demonstration records, removal of credentials and tenant/subscription identifiers, consistent 1440×900 framing, and optimized PNG or WebP assets. Until those files exist, this case study does not render broken or invented screenshots.
+The three captures in the [local walkthrough](/case-studies/regimpact-ai#verified-local-walkthrough) show synthetic data in Docker Compose. No Azure staging screenshots are presented.
 
 ## Built vs planned
 
@@ -311,15 +301,15 @@ The repository deliberately separates delivered engineering from roadmap items.
 | Persisted policy-gated workflow with human approval | Implemented |
 | Fine-tuned regulatory-clause classifier | Governed corpus and human-label evaluation tooling implemented; model training and promotion remain gated |
 | Controlled impact-workflow evaluation | Implemented: citations, tenant isolation, policy blocks, and approval enforcement; deterministic, not open-ended LLM tool use |
-| Separate MCP companion | Planned; integration audit precedes implementation |
+| Separate MCP companion | Local token validation foundation. Investigations remain planned. |
 | LangGraph orchestration | Planned for v0.7; not implemented |
 | AKS / Kubernetes runtime | Planned for v1.0; not implemented |
 
 ## Human-label evaluation and next agent work
 
-The repository now includes human-evaluation packaging and a governed multi-human adjudication workflow. A single-human evidence package is available; independent second-reviewer annotation and completed adjudication are still pending. Implementing that workflow is not evidence of completed independent review, nor authorization to train or promote a classifier.
+One human labelled a blinded reference set. The evaluation tooling can package a second independent review, measure agreement and send disagreements for adjudication. Independent annotation and adjudication remain pending. The single-human result does not authorize training or model promotion.
 
-The controlled agent workflow is a tenant-scoped state machine that gathers evidence and proposes an impact assessment. Its evaluation checks citations, isolation, approval enforcement, and policy blocks. It does not execute actions or provide an open-ended LLM agent. The separate MCP companion remains planned, beginning with an audit of API and authorization contracts.
+The controlled agent workflow is a tenant-scoped state machine that gathers evidence and proposes an impact assessment. Its evaluation checks citations, isolation, approval enforcement, and policy blocks. It does not execute actions or provide an open-ended LLM agent. RegImpact AI owns the decisions. Companion has a separate token-validation foundation. Read-only investigations and an optional Model Engine for adaptation and inference remain proposals. Neither has authority to write review decisions.
 
 [Controlled workflow evaluation](https://github.com/chintan-02/regimpact-ai/blob/448f598/docs/agent-evaluation.md) · [Workflow implementation](https://github.com/chintan-02/regimpact-ai/blob/448f598/apps/api/src/regimpact/agent_workflow.py) · [Human-evaluation packaging](https://github.com/chintan-02/regimpact-ai/blob/448f598/apps/api/scripts/package_human_silver_evaluation.py)
 

@@ -4,7 +4,7 @@ import { CaseStudyHero, MetricCard, ArchitectureBlock, TechStackBlock } from '..
   label="Technical Writing"
   meta="Published July 2026 · 8 min read"
   title="From Notebook to FastAPI: Building a Reproducible Model Registry"
-  description="Why a trained model file is not a deployment contract, and how I separated experiments, source-of-truth training, preprocessing artifacts, thresholds, metrics, and backend readiness in TriageAI."
+  description="How I integrated the LightGBM registry into our SAIT team’s TriageAI workflow, from preprocessing and class labels to backend readiness."
 />
 
 <TechStackBlock items={["LightGBM", "FastAPI", "Joblib", "JSON Contracts", "Model Registry", "pytest", "Readiness Checks"]} />
@@ -33,14 +33,14 @@ That is why TriageAI treats the registry—not the notebook output alone—as th
 
 ## Three different kinds of truth
 
-I separated the project into three responsibilities:
+The project separates three records.
 
 ```text
 Experiment archive
-→ records what I tried
+→ records the team’s experiments
 
 Final source-of-truth notebook
-→ records what I selected and why
+→ records selection criteria and the final test run
 
 Runtime model registry
 → defines exactly what FastAPI loads
@@ -91,7 +91,7 @@ ESI_5
 
 ### Threshold configuration
 
-This file records the decision policy and the choice to retain raw LightGBM probabilities.
+The configuration records the 0.60 ESI 5 threshold and the choice to retain raw probabilities. Loading the same threshold does not guarantee equivalent decisions. Below it, the notebook chooses between ESI 3 and 4 while the API can still select ESI 5. See the [offline evaluation and runtime caveat](/case-studies/triageai#model-evaluation-and-calibration).
 
 ### Deployment configuration
 

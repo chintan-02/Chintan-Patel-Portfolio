@@ -1,4 +1,5 @@
-import { CaseStudyHero, MetricCard, ArchitectureBlock, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
+import { registry } from '../../data/projectEvidence.js';
+import { EvidenceLink, CaseStudyHero, MetricCard, ArchitectureBlock, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
 <CaseStudyHero
   label="Technical Writing"
@@ -72,17 +73,17 @@ For ranking, retrieval, regression, or generation workflows, different metrics a
 
 ## TriageAI: evaluate error direction, not only count
 
-TriageAI’s classifier is scoped to ESI 3, ESI 4, and ESI 5. ESI 1/2 escalation remains explicit safety logic outside the classifier, and every output remains subject to clinician review.
+TriageAI’s classifier is scoped to ESI 3, ESI 4, and ESI 5. Separate rules can escalate the recommendation to ESI 2. A clinician reviews the result.
 
-The final portfolio baseline reports:
+The <EvidenceLink href={registry.url}>offline registry report</EvidenceLink> covers {registry.testSize} held-out examples. The model card reflects an earlier experiment.
 
-- accuracy: 78.32%
-- macro F1: 70.37%
-- weighted F1: 78.88%
-- ESI 5 F1: 54.70%
-- observed unsafe ESI 3→5 rate: 0.68%
+- accuracy: {registry.accuracy}
+- macro F1: {registry.macroF1}
+- weighted F1: {registry.weightedF1}
+- ESI 5 F1: {registry.esi5F1}
+- ESI 3→5 rate: {registry.downgrade} ({registry.count} of {registry.trueEsi3} true ESI 3 cases)
 
-These metrics describe the project’s held-out evaluation and are not evidence of prospective clinical validation or patient-care effectiveness.
+The [case study](/case-studies/triageai#model-evaluation-and-calibration) explains a difference in how the notebook and API select a class. Treat these as offline results. Clinical effectiveness remains unverified.
 
 The important lesson is that two models with similar accuracy can create very different risk. An urgent ESI 3 case shifted toward ESI 5 is not equivalent to every other classification error. I therefore inspect the full confusion matrix and track safety-sensitive error directions separately.
 

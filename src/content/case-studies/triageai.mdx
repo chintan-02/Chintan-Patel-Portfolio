@@ -1,21 +1,26 @@
-import { CaseStudyHero, ExpandableImage, MetricCard, ProductWalkthrough, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
+import { registry } from '../../data/projectEvidence.js';
+import { EvidenceLink, CaseStudyHero, ExpandableImage, MetricCard, ProductWalkthrough, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
 <CaseStudyHero
   label="Healthcare AI Case Study"
   meta="Educational demo · synthetic data only"
-  badges={["Live demo", "Human review required"]}
+  badges={["SAIT team project", "Human review required"]}
   title="TriageAI — Reviewed Clinical Intake"
   description="Clinical notes become editable intake fields and ESI routing suggestions. Clinicians review the inputs and make the final decision."
   links={[
-    { label: 'Live Demo', href: 'https://triageai-chintan-staging.netlify.app/', external: true },
+    { label: 'Open demo', href: 'https://triageai-chintan-staging.netlify.app/', external: true },
     { label: 'GitHub', href: 'https://github.com/chintan-02/triageai-esi-care-routing', external: true }
   ]}
   image="/images/case-studies/triageai/05-prediction-result.png"
-  imageAlt="TriageAI prediction result with class probabilities and safety escalation"
-  imageCaption="The model suggestion, safety rules, and clinician decision are separate parts of the workflow."
+  imageAlt="Synthetic assessment with an ESI 3 model suggestion, ESI 2 rule escalation and clinician review pending"
+  imageCaption="In this synthetic example, a safety rule changes the suggested route from ESI 3 to ESI 2. The clinician still needs to review it."
 />
 
-<MetricCard label="Offline test-set evaluation · LightGBM V2" value="70.4% macro F1 · 78.3% accuracy · 0.68% ESI 3→5 under-triage" note="The under-triage metric is the proportion of true ESI 3 cases predicted as ESI 5 (215 cases); it is not an overall clinical-safety rate. ESI 5 F1 is 54.70%. These are model metrics, not patient-care outcomes." />
+<MetricCard
+  label="Offline registry test · LightGBM V2"
+  value={`${registry.macroF1} macro F1 · ${registry.esi5F1} ESI 5 F1`}
+  note={`The model classified ${registry.count} of ${registry.trueEsi3} true ESI 3 cases as ESI 5 (${registry.downgrade}). This measures one error direction before review. It cannot establish clinical safety.`}
+/>
 
 ## Try the workflow
 
@@ -23,7 +28,9 @@ Open the demo and choose **Start a private demo session**. Use synthetic informa
 
 ## Problem and my contribution
 
-Emergency intake needs reviewable information, rather than just a model label. I built data preparation and registry integration, deterministic clinical-note extraction, the React/FastAPI workflow, safety rules, clinician review, persistence, PDF reporting, cloud delivery, and validation. This is educational decision support; it does not diagnose patients or claim clinical validation.
+A missing intake field can change a routing suggestion. Our SAIT capstone lets a clinician check what the software extracted before using it. I integrated LightGBM into the team’s React and FastAPI review workflow.
+
+After confirmation, the backend builds the model input and scores ESI 3, 4 and 5. Separate rules can escalate the suggestion to ESI 2. Routing uses that resulting level. A clinician can accept it, override it with a reason or leave it for further review. The demo uses synthetic inputs and has no clinical validation.
 
 <TechStackBlock items={["Python", "FastAPI", "React", "TypeScript", "LightGBM", "PostgreSQL", "Alembic", "Cloud Run", "GCS", "Docker", "pytest"]} />
 
@@ -31,27 +38,29 @@ Emergency intake needs reviewable information, rather than just a model label. I
 
 <ProductWalkthrough title="From note to reviewed decision" steps={[
   { title: "Review the extracted intake", why: "Deterministic NLP extracts supported fields, missing information, and source snippets. Prediction waits for explicit clinician confirmation.", image: "/images/case-studies/triageai/03-nlp-review-evidence.png", alt: "Editable intake extraction with clinical evidence and missing fields" },
-  { title: "Inspect and sign off", why: "Class probabilities and safety escalation remain distinct. The clinician can accept, override with a reason, or request further review.", image: "/images/case-studies/triageai/06-clinician-review.png", alt: "Clinician accept, override, and further-review controls" },
+  { title: "Inspect and sign off", why: "Class probabilities and safety escalation remain distinct. The clinician can accept, override with a reason, or request further review.", image: "/images/case-studies/triageai/06-clinician-review.png", alt: "Accepted synthetic assessment with the reviewer’s decision and an option to amend it" },
   { title: "Retain the reviewed result", why: "The backend stores review history and creates a PDF snapshot. Changed inputs or review state produce a fresh report without altering historical report bytes.", image: "/images/case-studies/triageai/10-pdf-summary.png", alt: "PDF summary of reviewed intake, model output, and clinician decision" }
 ]} />
 
 ## Model evaluation and calibration
 
-The source dataset contains 366,890 emergency-department records; the ESI 3/4/5 modelling subset contains 257,306. The runtime uses the final **273-feature LightGBM V2 registry**, a **0.60 threshold**, and raw model probabilities. ESI 1/2 escalation uses explicit safety rules outside this classifier.
+The modelling subset contained 257,306 ESI 3–5 records. A stratified split held out {registry.testSize} for testing. The safety-tuned 273-feature model scored **{registry.accuracy} accuracy** and **{registry.weightedF1} weighted F1**. Macro F1 weights each class equally, making the weaker ESI 5 performance easier to see.
 
-Macro F1 gives each class equal weight. The lower **54.70% ESI 5 F1** remains a limitation even with 78.32% overall accuracy. The registry reports **70.37% macro F1**, **78.88% weighted F1**, and **215 ESI 3-to-5 downgrades (0.68% of true ESI 3 cases)**.
+The <EvidenceLink href={registry.cardUrl}>model card</EvidenceLink> matches the <EvidenceLink href={registry.comparisonUrl}>earlier experiment</EvidenceLink>. Its 225 ESI 3-to-5 errors and the registry’s {registry.count} belong to different snapshots. The <EvidenceLink href={registry.notebookUrl}>final notebook</EvidenceLink> identifies them separately.
 
 <ExpandableImage src="/images/case-studies/triageai/esi5-calibration.svg" alt="ESI 5 reliability curve: raw LightGBM predicted probabilities exceed observed class frequencies across most bins" label="ESI 5 reliability curve from the committed registry report" imageClassName="h-auto w-full rounded-panel bg-white" />
 
 The curve shows that raw probabilities should not be read as calibrated clinical confidence. Calibration was evaluated: Platt scaling improved test Brier score from **0.312 to 0.281**, but the validation selection rejected it because macro F1 and ESI 5 F1 were not preserved. Isotonic calibration was also rejected because ESI 5 F1 was not preserved. This records a tradeoff; it does not establish that the deployed probabilities are calibrated.
 
-[Final test metrics](https://github.com/chintan-02/triageai-esi-care-routing/blob/8af95ea72bfe595c4b0789ef352556d84e661bec/model_registry/esi_345_lightgbm_v2/reports/lightgbm_v2_test_metrics.json) · [Calibration decision](https://github.com/chintan-02/triageai-esi-care-routing/blob/8af95ea72bfe595c4b0789ef352556d84e661bec/model_registry/esi_345_lightgbm_v2/reports/calibration_deployment_decision.csv) · [Model-selection article](/writing/lightgbm-vs-xgboost)
+<EvidenceLink href={registry.url}>Registry test metrics</EvidenceLink> · [Calibration decision](https://github.com/chintan-02/triageai-esi-care-routing/blob/8af95ea72bfe595c4b0789ef352556d84e661bec/model_registry/esi_345_lightgbm_v2/reports/calibration_deployment_decision.csv) · [Model-selection article](/writing/lightgbm-vs-xgboost)
 
-An archived model-comparison table contains a different LightGBM snapshot. I do not combine it with the final registry to claim a like-for-like baseline improvement.
+**Where the API can differ.** Below the 0.60 ESI 5 threshold, the notebook chooses between ESI 3 and 4. The <EvidenceLink href={registry.predictionUrl}>API selector</EvidenceLink> falls back to the highest score across all three classes, which can still select ESI 5. The offline results therefore describe the notebook. The impact on API predictions has not been measured.
 
 ## Architecture, review, and safety
 
-<ExpandableImage src="/images/case-studies/triageai/13-system-architecture.png" alt="Reviewed intake flows through FastAPI, LightGBM, safety rules, clinician decision, database, audit trail, and PDF reporting" label="TriageAI system architecture" imageClassName="h-auto w-full bg-white" />
+This earlier design diagram includes optional speech input and a proposed escalation path labelled “ESI 1/2”. In the reviewed demo, a triggered safety rule sets ESI 2. The cloud release used PostgreSQL.
+
+<ExpandableImage src="/images/case-studies/triageai/13-system-architecture.png" alt="Earlier design showing intake confirmation, prediction, safety checks, clinician review, audit history and PDF reporting" label="TriageAI design diagram" imageClassName="h-auto w-full bg-white" />
 
 FastAPI and PostgreSQL own assessments, predictions, reviews, audit events, and official reports. The browser is not the source of truth. Reviewed extraction metadata preserves supported fields and evidence without storing raw note text in the NLP audit payload. The NLP layer does not infer diagnoses, treatments, or ESI decisions.
 
@@ -59,11 +68,11 @@ Database-backed sessions and owner-scoped APIs isolate demo workspaces. Backend 
 
 ## Cloud delivery and reliability
 
-Netlify serves React; a non-root Cloud Run container serves FastAPI and the real registry. Neon PostgreSQL stores application data, while a private GCS bucket stores reports. Secret Manager supplies secrets. Separate runtime, migration, and cleanup database identities limit privileges; migrations run separately from startup.
+The October 2026 educational release paired React on Netlify with FastAPI on Cloud Run. Neon PostgreSQL held assessment data and a private GCS bucket held reports. Secret Manager supplied secrets. Runtime, migration and cleanup used separate database identities.
 
-<ExpandableImage src="/images/case-studies/triageai/cloud-deployment.svg" alt="Netlify, Cloud Run, Neon PostgreSQL, private GCS, Secret Manager, scheduled cleanup, and Cloud Monitoring" label="Educational cloud deployment topology" imageClassName="h-auto w-full bg-white" />
+<ExpandableImage src="/images/case-studies/triageai/cloud-deployment.svg" alt="Netlify, Cloud Run, Neon PostgreSQL, private GCS, Secret Manager, scheduled cleanup, and Cloud Monitoring" label="October 2026 educational demo deployment" imageClassName="h-auto w-full bg-white" />
 
-Release verification tested a private candidate before traffic promotion, with digest-pinned images and recorded rollback information. This was an operator-driven release, not automatic cloud CI/CD. Two uptime checks and five alert policies cover availability, API errors, and cleanup. A temporary alert verified opening and closure email delivery; not every failure condition was exercised.
+Release verification tested a private candidate before traffic promotion, with digest-pinned images and recorded rollback information. This was an operator-driven release, not automatic cloud CI/CD. Two uptime checks and five alert policies covered availability, API errors, and cleanup. A temporary alert verified opening and closure email delivery; not every failure condition was exercised.
 
 Hourly cleanup targets eligible inactive workspaces older than 24 hours. Active-session exclusions and batch limits mean this is not an exact deletion deadline. Quotas and shared rate limits constrain demo usage.
 
@@ -77,4 +86,4 @@ The documented release snapshot records **160 Python tests passed, one PostgreSQ
 
 No real-patient deployment, patient-outcome improvement, clinical validation, compliance certification, or uptime SLA is claimed. Staging and demo share database and report infrastructure. Independent staging, verified cloud database restoration, staff identity lifecycle, prospective clinical validation, and live drift monitoring remain future work. Offline subgroup reports exist; they do not replace clinical or prospective subgroup validation. Optional Azure Speech is not a verified live capability.
 
-The next ML work is a reproducible baseline comparison against the final registry and broader evaluation of calibration, subgroup errors, and safety-rule behavior. The next operational work is isolated staging and a tested restore procedure.
+The next verification step is to compare notebook and API decisions on the same inputs around the ESI 5 threshold. The next operational work is isolated staging and a tested restore procedure.
