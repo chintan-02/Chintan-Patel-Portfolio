@@ -1,20 +1,17 @@
 import {
   ArchitectureBlock,
-  CaseStudyHero,
   ClaimBoundary,
   EvaluationScorecard,
   MetricCard
 } from '../../components/mdx/MDXComponents.jsx';
 
-<CaseStudyHero
-  label="AI Security Architecture"
-  meta="Published November 2026 · 14 min read"
-  title="Before Building the Agent: Designing a Secure Read-Only AI Companion"
-  description="How I audited RegImpact AI, designed delegated identity, tenant-bound authorization, citation integrity, rate limits, and a fail-closed API boundary before creating the companion runtime."
-  badges={["Read-only OBO", "Fail-closed access", "Durable audit"]}
-/>
+## Where the implementation stops
 
-## The first agent milestone contained no agent
+RegImpact implements the read-side checks described below. The separate Companion foundation now validates incoming tokens locally, including signature, issuer, audience, calling client and delegated scope. Its tests include wrong audiences, unavailable signing keys and malformed claims. A locally accepted token proves nothing about an end-to-end exchange.
+
+Browser sign-in, live delegation and automated investigations remain proposed here. RegImpact retains review authority. Its [section search](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/retrieval.py) combines text and vector rankings. [Control suggestions](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/control_mapping.py) use deterministic token overlap. Neither result is a review decision.
+
+## The first milestone
 
 The natural next step for RegImpact AI was an investigation companion: a conversational interface that could search regulatory changes, inspect obligations and controls, resolve supporting evidence, and help an analyst understand why a change mattered.
 
@@ -63,13 +60,13 @@ The audit changed the implementation plan. The companion would remain a separate
 
 The original flow treated one web token as sufficient from browser to console and console to API. That becomes unsafe when a separate companion is introduced.
 
-The chosen architecture uses Microsoft Entra ID Workforce with three distinct audiences:
+The proposed integration uses Microsoft Entra ID Workforce with three distinct audiences:
 
 - `regimpact-web` for the existing console
 - `regimpact-companion` for the separate companion
 - `regimpact-api` for RegImpact API access
 
-The browser signs into the companion through Authorization Code with PKCE. When the companion calls RegImpact on behalf of a user, it must exchange the incoming token through OAuth 2.0 On-Behalf-Of and receive a new API-audience token.
+In this design the browser would sign into the companion through Authorization Code with PKCE. When the companion calls RegImpact on behalf of a user, it must exchange the incoming token through OAuth 2.0 On-Behalf-Of and receive a new API-audience token.
 
 <ArchitectureBlock steps={[
   { title: "Browser sign-in", description: "Authorization Code with PKCE obtains a companion-audience user token" },
@@ -275,4 +272,4 @@ The answers became code, database constraints, migrations, tests, runbooks, and 
 
 That sequence is slower than producing the first chat demo. It is faster than discovering after launch that the agent can cross tenants, reuse the wrong token, cite stale text, or operate without an audit trail.
 
-The RegImpact-side implementation is available in the [RegImpact AI repository](https://github.com/chintan-02/regimpact-ai). The next engineering milestone will move into a separate `regimpact-companion` repository containing the MCP adapter, bounded agent runtime, execution state, token cache, and evaluation suite.
+Review the [token exchange decision](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/docs/adr/companion-token-exchange-decision.md) and [access tests](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/tests/test_companion_access.py) for rejected clients, scopes and unavailable controls. Compare the [human evaluation boundary](/writing/regimpact-human-ai-evaluation) before treating a cited model result as an approved label.

@@ -1,3 +1,4 @@
+import { StudyReader } from '../components/projects/StudyReader.jsx';
 import { lazy, Suspense } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -5,13 +6,9 @@ import { projects } from '../data/projects.js';
 import { engineeringExample, operatorVerification } from '../data/engineering.js';
 import { NotFound } from './NotFound.jsx';
 
-const studies = {
-  'product-finder-ai-agent': lazy(() => import('../content/case-studies/product-finder.mdx')),
-  'regimpact-ai': lazy(() => import('../content/case-studies/regimpact.mdx')),
-  triageai: lazy(() => import('../content/case-studies/triageai.mdx')),
-  resumeiq: lazy(() => import('../content/case-studies/resumeiq.mdx')),
-  'policygpt-enterprise': lazy(() => import('../content/case-studies/policygpt.mdx'))
-};
+// Vite removes browser loaders from the server build. Only registered records can render.
+const loaders = import.meta.env.SSR ? {} : import.meta.glob('/src/content/case-studies/*.mdx');
+const lazyModules = Object.fromEntries(Object.entries(loaders).map(([path, load]) => [path, lazy(load)]));
 
 function ContentFallback() {
   return <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">Loading case study</p>;
@@ -39,7 +36,9 @@ export function CaseStudy({ studyModules }) {
     return <Navigate to="/case-studies/policygpt-enterprise" replace />;
   }
 
-  const Study = studyModules?.[slug] ?? studies[slug];
+  if (!project) return <NotFound />;
+  const path = `/src/content/case-studies/${project.study}.mdx`;
+  const Study = studyModules?.[path] ?? lazyModules[path];
 
   if (!Study) return <NotFound />;
 
@@ -49,16 +48,14 @@ export function CaseStudy({ studyModules }) {
         {/* back nav */}
         <Link
           to="/projects"
-          className="group mb-10 inline-flex items-center gap-2 rounded-lg border border-line bg-[rgb(var(--surface2-rgb)/0.7)] px-4 py-2 text-sm font-semibold text-ink-muted transition-all hover:-translate-x-0.5 hover:border-accent hover:text-accent"
+          className="study-back group mb-10 inline-flex items-center gap-2 rounded-lg border border-line bg-[rgb(var(--surface2-rgb)/0.7)] px-4 py-2 text-sm font-semibold text-ink-muted transition-all hover:-translate-x-0.5 hover:border-accent hover:text-accent"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
           Back to Work
         </Link>
-        <div className="prose-ai">
-          <Suspense fallback={<ContentFallback />}>
-            <Study />
-          </Suspense>
-        </div>
+        <Suspense fallback={<ContentFallback />}>
+          <StudyReader key={canonicalSlug} project={project} Study={Study} />
+        </Suspense>
 
         {engineeringNote && (
           <aside className="mb-8 flex flex-col justify-between gap-4 rounded-panel border border-line bg-[rgb(var(--surface-rgb)/0.72)] p-5 sm:flex-row sm:items-center">

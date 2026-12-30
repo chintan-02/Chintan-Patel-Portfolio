@@ -5,6 +5,7 @@ import { writingItems } from './writing.js';
 const BASE_URL = siteMeta.portfolio.replace(/\/$/, '');
 const PERSON_ID = `${BASE_URL}/#person`;
 const WEBSITE_ID = `${BASE_URL}/#website`;
+const CARD_ALT = 'Chintan Patel, Applied AI Engineer. From possibility to practical AI.';
 
 const DEFAULT_IMAGE = {
   path: '/portfolio-practical-ai-v2.jpg',
@@ -12,33 +13,20 @@ const DEFAULT_IMAGE = {
   height: 630
 };
 
-const CASE_STUDY_IMAGES = {
-  '/case-studies/triageai': {
-    path: '/images/case-studies/triageai/01-command-center.png',
-    width: 2944,
-    height: 1428
-  },
-  '/case-studies/policygpt-enterprise': {
-    path: '/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png',
-    width: 1600,
-    height: 815
-  }
-};
-
 const HOME_DESCRIPTION =
-  "Explore my AI projects for regulatory review, clinical intake, policy search, and product discovery. Built with Python, FastAPI, and React.";
+  "Chintan Patel is a software developer in Edmonton, Alberta. Explore Python and FastAPI projects in document retrieval, machine learning and human review.";
 const PROJECTS_DESCRIPTION =
-  'Applied AI systems spanning ML, RAG, agentic workflows, full-stack product engineering, cloud delivery, evaluation, and operational reliability.';
+  'Explore Chintan Patel’s Python and FastAPI projects, from machine learning and retrieval with citations to agent tools. See evaluation results and limitations.';
 const CASE_STUDIES_DESCRIPTION =
   'Full system breakdowns covering problem framing, data pipelines, model decisions, evaluation, deployment architecture, limitations, and next engineering steps.';
 const WRITING_DESCRIPTION =
-  'Technical notes explaining ML concepts, project decisions, model evaluation, responsible AI, and production concerns.';
+  'Read Chintan Patel’s technical notes on agent authorization, machine learning evaluation, retrieval with citations and cloud deployment.';
 const ABOUT_DESCRIPTION =
-  'Learn how Chintan Patel combines software engineering, ML, RAG, full-stack product development, and cloud delivery as an Applied AI Engineer in Edmonton, Alberta.';
+  'Meet Chintan Patel, a software developer in Edmonton. Read about his web development experience, AI studies at SAIT and work on a team capstone.';
 const CONTACT_DESCRIPTION =
-  'Contact Chintan Patel about Applied AI Engineer, Machine Learning Engineer, and Full-Stack AI Engineer opportunities in Canada.';
+  'Contact Chintan Patel in Edmonton about applied AI, Python backend, full-stack AI and software development roles across Canada.';
 const PRIVACY_DESCRIPTION =
-  'How the Chintan Patel portfolio uses private, aggregate Netlify Web Analytics and handles external links, email, and public downloads.';
+  'How this portfolio handles hosting requests, theme preferences, shareable links, Google Fonts, email and the public Resume.';
 const NOT_FOUND_DESCRIPTION =
   'The requested portfolio page could not be found. Use the site navigation to return to available projects, case studies, and technical writing.';
 
@@ -82,7 +70,7 @@ function homeStructuredData() {
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
       '@id': `${BASE_URL}/#profile-page`,
-      name: `Chintan Patel | ${siteMeta.title} · ${siteMeta.specialization}`,
+      name: `${siteMeta.name} | ${siteMeta.headline}`,
       url: absoluteUrl('/'),
       mainEntity: { '@id': PERSON_ID },
       isPartOf: { '@id': WEBSITE_ID }
@@ -92,7 +80,7 @@ function homeStructuredData() {
       '@type': 'Person',
       '@id': PERSON_ID,
       name: siteMeta.name,
-      jobTitle: siteMeta.title,
+      description: 'Software developer in Edmonton building Python APIs and applied AI projects with human review.',
       url: absoluteUrl('/'),
       sameAs: [siteMeta.github, siteMeta.linkedin],
       address: {
@@ -116,20 +104,13 @@ function homeStructuredData() {
 function caseStudyMetadata(project) {
   const canonicalPath = project.caseStudyUrl;
   const canonical = absoluteUrl(canonicalPath);
-  const selectedImage =
-    project.seo?.image
-      ? {
-          path: project.seo.image,
-          width: 1600,
-          height: 815
-        }
-      : CASE_STUDY_IMAGES[canonicalPath] ?? DEFAULT_IMAGE;
-  const image = imageMetadata(selectedImage);
-  const title = project.seo?.title ?? `${project.title} | ${project.subtitle}`;
-  const description = project.seo?.description ?? project.description;
+  const { title, description, imageAlt, image: path, width, height, type } = project.seo;
+  const image = imageMetadata(path ? { path, width, height } : DEFAULT_IMAGE);
 
   return {
     title,
+    imageAlt: imageAlt ?? CARD_ALT,
+    imageType: type ?? 'image/jpeg',
     description,
     canonical,
     ogType: 'article',
@@ -146,7 +127,7 @@ function caseStudyMetadata(project) {
       },
       breadcrumb([
         { name: 'Home', path: '/' },
-        { name: 'Case Studies', path: '/case-studies' },
+        { name: 'Work', path: '/projects' },
         { name: project.title, path: canonicalPath }
       ])
     ]
@@ -168,6 +149,8 @@ function articleMetadata(article) {
         '@context': 'https://schema.org',
         '@type': 'TechArticle',
         headline: article.title,
+        publisher: personReference(),
+        articleSection: article.tags[0],
         description: article.description,
         ...(article.datePublished ? { datePublished: article.datePublished } : {}),
         ...(article.dateModified ? { dateModified: article.dateModified } : {}),
@@ -185,13 +168,13 @@ function articleMetadata(article) {
   };
 }
 
-export function metadataForPath(pathname) {
+function resolvePage(pathname) {
   const path = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
   const image = imageMetadata();
 
   if (path === '/') {
     return {
-      title: `Chintan Patel | ${siteMeta.title} · ${siteMeta.specialization}`,
+      title: `${siteMeta.name} | ${siteMeta.headline}`,
       description: HOME_DESCRIPTION,
       canonical: absoluteUrl('/'),
       ...image,
@@ -217,11 +200,11 @@ export function metadataForPath(pathname) {
       description: WRITING_DESCRIPTION
     },
     '/about': {
-      title: 'About Chintan Patel | Applied AI Engineer',
+      title: `About ${siteMeta.name} | ${siteMeta.headline}`,
       description: ABOUT_DESCRIPTION
     },
     '/contact': {
-      title: 'Contact Chintan Patel | Applied AI Engineer',
+      title: 'Contact Chintan Patel | AI and Software Development',
       description: CONTACT_DESCRIPTION
     },
     '/privacy': {
@@ -257,3 +240,30 @@ export function metadataForPath(pathname) {
   };
 }
 
+export function metadataForPath(pathname) {
+  const page = resolvePage(pathname);
+  return {
+    robots: 'index, follow',
+    ogType: 'website',
+    imageType: 'image/jpeg',
+    imageAlt: CARD_ALT,
+    twitterCard: 'summary_large_image',
+    ...page
+  };
+}
+
+// The prerenderer and browser must replace the same fields on every route.
+export function pageTags(page) {
+  return [
+    ['name', 'description', page.description], ['name', 'robots', page.robots],
+    ['property', 'og:site_name', 'Chintan Patel Portfolio'], ['property', 'og:locale', 'en_CA'],
+    ['property', 'og:title', page.title], ['property', 'og:description', page.description],
+    ['property', 'og:type', page.ogType], ['property', 'og:url', page.canonical],
+    ['property', 'og:image', page.image], ['property', 'og:image:width', page.imageWidth],
+    ['property', 'og:image:height', page.imageHeight], ['property', 'og:image:type', page.imageType],
+    ['property', 'og:image:alt', page.imageAlt],
+    ['name', 'twitter:card', page.twitterCard], ['name', 'twitter:title', page.title],
+    ['name', 'twitter:description', page.description], ['name', 'twitter:image', page.image],
+    ['name', 'twitter:image:alt', page.imageAlt]
+  ];
+}

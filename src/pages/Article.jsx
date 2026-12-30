@@ -3,15 +3,22 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { NotFound } from './NotFound.jsx';
 import { writingItems } from '../data/writing.js';
+import { projects } from '../data/projects.js';
+import { siteMeta } from '../data/siteMeta.js';
+import { CaseStudyHero } from '../components/mdx/MDXComponents.jsx';
 
-const articleModules = import.meta.glob('../content/writing/*.mdx');
+// Vite removes browser loaders from the server build. Only registered records can render.
+const loaders = import.meta.env.SSR ? {} : import.meta.glob('/src/content/writing/*.mdx');
+const lazyModules = Object.fromEntries(Object.entries(loaders).map(([path, load]) => [path, lazy(load)]));
 
-const articles = Object.fromEntries(
-  Object.entries(articleModules).map(([path, loader]) => {
-    const slug = path.split('/').pop().replace(/\.mdx$/, '');
-    return [slug, lazy(loader)];
-  })
-);
+function ArticleContents({ children }) {
+  return (
+    <details className="mx-auto mb-8 max-w-[78ch]">
+      <summary className="cursor-pointer font-semibold text-accent">On this page</summary>
+      <nav aria-label="Article contents">{children}</nav>
+    </details>
+  );
+}
 
 function ContentFallback() {
   return (
@@ -25,7 +32,8 @@ function ContentFallback() {
 
 export function Article({ articleModules: staticArticles }) {
   const { slug } = useParams();
-  const ArticleComponent = staticArticles?.[slug] ?? articles[slug];
+  const path = `/src/content/writing/${slug}.mdx`;
+  const ArticleComponent = staticArticles?.[path] ?? lazyModules[path];
   const currentIndex = writingItems.findIndex((item) => item.slug === slug);
   const previousArticle = currentIndex > 0 ? writingItems[currentIndex - 1] : null;
   const nextArticle =
@@ -33,8 +41,9 @@ export function Article({ articleModules: staticArticles }) {
       ? writingItems[currentIndex + 1]
       : null;
 
-  if (!ArticleComponent) return <NotFound />;
+  if (currentIndex < 0 || !ArticleComponent) return <NotFound />;
 
+  const article = writingItems[currentIndex];
   return (
     <section className="px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-[1040px]">
@@ -47,9 +56,21 @@ export function Article({ articleModules: staticArticles }) {
         </Link>
 
         <article className="prose-ai">
+          <CaseStudyHero
+            label={article.tags[0]}
+            title={article.title}
+            description={article.description}
+            meta={siteMeta.name + ' · ' + article.meta}
+          />
           <Suspense fallback={<ContentFallback />}>
-            <ArticleComponent />
+            <ArticleComponent components={{ ArticleContents }} />
           </Suspense>
+          <nav className="mt-10 flex flex-wrap gap-4" aria-label="Related case studies">
+            {article.projects.map(id => {
+              const project = projects.find(item => item.slug === id);
+              return <Link className="text-link" key={id} to={project.caseStudyUrl}>{project.title} case study →</Link>;
+            })}
+          </nav>
         </article>
 
         {(previousArticle || nextArticle) && (

@@ -1,4 +1,6 @@
-import { ArchitectureBlock, CaseStudyHero } from '../../components/mdx/MDXComponents.jsx';
+import { Architecture } from '../../components/ui/Architecture.jsx';
+import { walkthrough } from '../../data/projectEvidence.js';
+import { VisualFlow, CaseStudyHero, EvidenceLink, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 
 <CaseStudyHero
   label="Applied AI · Tool Calling"
@@ -6,28 +8,44 @@ import { ArchitectureBlock, CaseStudyHero } from '../../components/mdx/MDXCompon
   description="A conversational catalogue search that carries shopping constraints across turns, shows which filters are active and asks before relaxing a budget."
   image="/images/case-studies/product-finder/search-home.webp"
   imageAlt="Product Finder search screen with example queries and the sample jacket walkthrough"
-  imageCaption="Live Product Finder search interface."
-  badges={['Live demo', 'Google ADK', 'Cloud Run']}
+  imageCaption="The home screen separates fixed examples from the fictional jacket walkthrough."
+  badges={['Sample catalogue', 'Google ADK', 'Cloud Run']}
   links={[
-    { label: 'Try the live demo', href: 'https://product-finder-adk-chintan.netlify.app/', external: true },
+    { label: 'View walkthrough', href: '#' + props.project.walkthroughId },
     { label: 'Source and evaluation', href: 'https://github.com/chintan-02/product-finder-adk-agent', external: true }
   ]}
 />
 
 ## How a search works
 
-React sends the latest shopper message and the previously applied filters to FastAPI. Gemini, through a single Google ADK agent, proposes a structured filter change. Python validates the change and searches the fixed catalogue. React renders the returned data and shows the applied filters.
+A shopper should be able to change a size without losing a price limit. I separated interpretation from filtering. React sends the latest message and active filters to FastAPI. A single Google ADK agent uses Gemini to propose structured changes. Python validates the merged filters before searching the catalogue. The product cards come from that search.
 
-<ArchitectureBlock steps={[
+<Architecture project="finder">
+<VisualFlow title="Agent Workflow" steps={[
   { title: 'Capture the turn', description: 'React sends the latest message and active filters to FastAPI on Cloud Run.' },
   { title: 'Interpret the change', description: 'Gemini and Google ADK propose a structured filter patch.' },
   { title: 'Validate and search', description: 'Python applies the patch and checks each catalogue item against the filters.' },
   { title: 'Present matches', description: 'React renders product cards, applied filters, and any budget offer.' }
 ]} />
+</Architecture>
 
 The four fixed catalogue examples use explicit browser-side filters. The conversational walkthrough invokes Gemini. When removing colour, the UI checks that the other filters survive the change. If the model alters another filter, the UI retries once and retains the previous search if the retry also fails.
 
+An omitted field keeps its previous value. An explicit clear removes one constraint, while reset starts a fresh search. The original catalogue has 13 products. The walkthrough uses a separate fictional jacket catalogue with an inclusive price cap.
+
+## Technology stack
+
+<TechStackBlock groups={[
+  ["Search UI", ["React", "Vite"]],
+  ["Agent", ["Google ADK", "Gemini"]],
+  ["Catalogue API", ["Python", "FastAPI", "Pydantic"]],
+  ["Hosted walkthrough", ["Netlify", "Cloud Run"]],
+  ["Build & test", ["Docker", "GitHub Actions", "unittest"]],
+]} />
+
 ## Walkthrough and verification
+
+**Keep the budget fixed.** Follow these scripted turns against the fictional jacket catalogue. This table uses the saved fixtures and makes no Gemini request.
 
 | Shopper action | Expected catalogue behaviour |
 | --- | --- |
@@ -37,6 +55,20 @@ The four fixed catalogue examples use explicit browser-side filters. The convers
 | Require size XL | Show zero exact matches and suggest $115 |
 | Raise the cap to $130 | Retain XL and waterproof and show Summit and Coast |
 
-The hosted scripted evaluation passed **5 of 5 conversations** and **25 of 25 turns** with eight seconds between requests. All 35 returned items met the expected constraints, counting repeated items across turns. I also completed the same five-step flow in the production browser. These results describe a fixed sample catalogue and scripted walkthrough. Free-tier Gemini rate limits affected earlier runs, and response times vary by request and network path.
+With no exact matches, Python removes only the upper price limit for a second search. The lowest eligible price becomes an offer. The active limit stays at $100 until the shopper accepts or supplies a new one.
 
-[View the evaluation fixtures](https://github.com/chintan-02/product-finder-adk-agent/blob/main/backend/eval/conversations.json) · [Open the FastAPI reference](https://product-finder-api-688514789228.us-west1.run.app/docs)
+<WalkthroughCheck question="What if the shopper accepts $115 instead of entering $130?">
+
+Accepting the calculated offer keeps XL and waterproofing and returns only Summit. Coast costs $125, so it appears only with the shopper’s higher cap in the table. Declining to change the budget leaves zero exact matches.
+
+[Inspect the acceptance and invalid-update tests](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/backend/tests/test_conversations.py#L73-L88). A rejected update preserves the previous filters.
+
+</WalkthroughCheck>
+
+The [recorded hosted run](https://github.com/chintan-02/product-finder-adk-agent#evaluation) passed **{walkthrough.conversations} conversations** and **{walkthrough.turns} turns**, spaced eight seconds apart. All 35 returned matches satisfied the expected filters, counting repeats. Earlier unpaced requests hit Gemini rate limits. These fixtures cover the sample catalogue only. The historical Cloud Run and Netlify walkthrough establishes neither ongoing availability nor reliability on unseen requests.
+
+{props.project.previewUrl && (
+  <p><strong>Optional hosted interface.</strong> The <EvidenceLink href={props.project.previewUrl}>Product Finder search page</EvidenceLink> has fixed browser examples. Free-form requests depend on Cloud Run and Gemini. If those services are unavailable, the table and fixtures remain usable.</p>
+)}
+
+<EvidenceLink href={walkthrough.url}>View the evaluation fixtures</EvidenceLink> · [FastAPI reference on Cloud Run (availability unverified)](https://product-finder-api-688514789228.us-west1.run.app/docs)

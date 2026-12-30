@@ -1,4 +1,5 @@
-import { FileText, RadioTower } from 'lucide-react';
+import { FileText } from 'lucide-react';
+import { walkthroughUrl } from '../../data/projects.js';
 import { BrandGithub } from '../ui/BrandIcons.jsx';
 import { Button } from '../ui/Button.jsx';
 import { TechChip } from '../ui/TechChip.jsx';
@@ -35,11 +36,12 @@ export function ProjectCard({ project }) {
           </div>
         </div>
 
-        <p className="max-w-[78ch] text-[0.95rem] leading-7 text-ink-muted">{project.description}</p>
+        <p className="max-w-[78ch] text-[0.95rem] leading-7 text-ink-muted">{project.description}{project.cardScope && ' ' + project.cardScope}</p>
 
         {proofStrip.length > 0 ? (
           <div
             className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+            role="group"
             aria-label={`${project.title} proof`}
           >
             {proofStrip.map((proof) => (
@@ -73,8 +75,8 @@ export function ProjectCard({ project }) {
           {project.githubUrl && (
             <Button href={project.githubUrl} external icon={false} variant="onDark"><BrandGithub className="h-4 w-4" />GitHub</Button>
           )}
-          {project.liveUrl && (
-            <Button href={project.liveUrl} external icon={false} variant="onDark"><RadioTower className="h-4 w-4" />Live Demo</Button>
+          {project.walkthroughId && (
+            <Button href={walkthroughUrl(project)} variant="onDark">View walkthrough</Button>
           )}
         </div>
       </div>

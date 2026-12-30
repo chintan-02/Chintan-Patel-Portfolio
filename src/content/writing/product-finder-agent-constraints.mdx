@@ -1,0 +1,35 @@
+import { walkthrough } from '../../data/projectEvidence.js';
+
+In the fictional jacket walkthrough, a shopper wants a waterproof jacket in XL for at most $100. The nearest match costs $115. Returning that jacket as a match would make the search look more helpful by quietly changing the question.
+
+## What one agent can decide
+
+A single Google ADK agent interprets the shopper’s wording and proposes a structured tool call. The search needs one consistent set of filters and one catalogue. A second agent to negotiate prices would introduce another place to interpret the limit, with no additional source of price information.
+
+React carries the active filters between requests. The [agent runtime](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/backend/app/agent_runtime.py) handles the turn. FastAPI and the [Python filter code](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/backend/app/conversation.py) validate the proposed changes and search known products. The model can still misunderstand a sentence. Keeping the applied filters visible gives the shopper a way to spot that mistake.
+
+## Omitting a field differs from clearing it
+
+Consider three turns from the [conversation fixtures](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/backend/eval/conversations.json). Tightening the maximum keeps the other constraints. Allowing any colour explicitly removes one. Asking for XL should preserve the updated price.
+
+```text
+Update       max_price = 100     Keep colour and waterproofing
+Clear        color               Keep the cap and waterproofing
+Update       size = XL           Search within the same cap
+```
+
+The filter function starts from a copy of the previous values unless the shopper resets the search. It clears requested fields, reconciles price representations, applies updates and validates the result. If the new maximum falls below an existing minimum, the previous valid search can survive intact.
+
+## An empty result is a decision point
+
+With zero matches, `budget_offer` drops just the maximum for a second search. It takes the cheapest eligible price above the cap if one exists. There is no reason to offer a more expensive item when relaxing price alone still returns nothing.
+
+Accepting the calculated $115 offer is one path. Entering $130 is a separate instruction. The [button test](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/backend/tests/test_conversations.py) checks that accepting the offer keeps XL, sets the calculated cap and returns the expected product. The same suite checks invalid updates and concurrent searches.
+
+## What the scripts can catch
+
+The [historical hosted run](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/README.md#evaluation) reports **{walkthrough.conversations} conversations** and **{walkthrough.turns} turns**, with matching appearances including repeats. The runner paced turns after earlier rate limits. The scripted jacket catalogue differs from the general product list, and browser-only examples can run without a model call.
+
+The [runner](https://github.com/chintan-02/product-finder-adk-agent/blob/d9887a76294cfc425d028a91675c0ec2eec71046/backend/eval/run_live.py) compares the interpreted state with expected filters, but computes expected IDs with the same search function used by the application. A shared filtering bug could therefore pass. An independent hand-checked list of expected IDs would strengthen a future test.
+
+These examples establish a narrow interaction contract. They leave open how the agent handles unrestricted language, current end-to-end availability and response times under traffic. [PolicyGPT’s evidence gate](/writing/evidence-gated-rag) tackles a related question when the constraint is what a document actually says.

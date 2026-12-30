@@ -1,4 +1,6 @@
-import { ArchitectureBlock, CaseStudyHero, ScreenshotGallery, StatusBadges, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
+import { Architecture } from '../../components/ui/Architecture.jsx';
+import { holdout } from '../../data/projectEvidence.js';
+import { EvidenceLink, VisualFlow, CaseStudyHero, ScreenshotGallery, StatusBadges, TechStackBlock } from '../../components/mdx/MDXComponents.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 
 <CaseStudyHero
@@ -8,6 +10,7 @@ import { Button } from '../../components/ui/Button.jsx';
   title="PolicyGPT Enterprise: Building an Evidence-Gated Policy RAG System"
   description="A production-style evidence intelligence and policy RAG system with traceable citations, calibrated answerability, measurable evaluation and release-like operations."
   links={[
+    { label: 'View walkthrough', href: '#' + props.project.walkthroughId },
     { label: 'GitHub Repository', href: 'https://github.com/chintan-02/policygpt-enterprise', external: true },
     { label: 'v0.3.0 Release', href: 'https://github.com/chintan-02/policygpt-enterprise/releases/tag/v0.3.0', external: true }
   ]}
@@ -58,31 +61,21 @@ I built PolicyGPT as an independent local engineering project for policy owners 
 
 ## Technology stack
 
-<div className="my-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {[
-    ["API", ["FastAPI", "Pydantic v2", "Python", "SQLAlchemy", "Alembic"]],
-    ["RAG", ["SentenceTransformers", "PyMuPDF", "Vector Search", "Evidence Gating", "Confidence Scoring"]],
-    ["Persistence", ["PostgreSQL", "ChromaDB", "Atomic Source Storage"]],
-    ["Generation", ["Groq", "OpenAI-compatible API", "Citation-only Fallback"]],
-    ["Frontend", ["Next.js", "React", "TypeScript", "shadcn / Base UI"]],
-    ["Operations", ["Docker Compose", "structlog", "Health Checks", "Named Volumes"]],
-    ["Testing", ["pytest", "Vitest", "RAG Evaluation", "Release Verification"]]
-  ].map(([layer, technologies]) => (
-    <section key={layer} className="rounded-card border border-line bg-[rgb(var(--surface-rgb)/0.76)] p-4 shadow-card">
-      <h3 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent">{layer}</h3>
-      <TechStackBlock items={technologies} />
-    </section>
-  ))}
-</div>
+<TechStackBlock groups={[
+  ["Review console", ["Next.js", "React", "TypeScript", "shadcn", "Base UI"]],
+  ["Document API", ["Python", "FastAPI", "Pydantic v2"]],
+  ["PDF retrieval", ["PyMuPDF", "SentenceTransformers", "ChromaDB"]],
+  ["Document registry", ["PostgreSQL", "SQLAlchemy", "Alembic"]],
+  ["Optional LLM", ["Groq", "OpenAI-compatible API"]],
+  ["Local operations", ["Docker Compose", "structlog"]],
+  ["Testing & release", ["pytest", "Vitest", "Release verifier"]],
+]} />
 
-Primary skills demonstrated:
+<h2 id="architecture-flow" tabIndex={-1}>Ingestion and evidence retrieval</h2>
 
-<TechStackBlock items={["RAG", "LLM Engineering", "FastAPI", "Next.js", "ChromaDB", "PostgreSQL", "SentenceTransformers", "Docker Compose", "RAG Evaluation", "Observability"]} />
-
-## Architecture flow
-
-<ArchitectureBlock
-  title="Evidence-controlled policy workflow"
+<Architecture project="policygpt">
+<VisualFlow
+  title="Processing Pipeline"
   steps={[
     { title: "Validate and register", description: "Bounded PDF checks, SHA-256 identity, PostgreSQL lifecycle and safe source storage" },
     { title: "Extract and chunk", description: "Page-aware cleaning with document, page, section and chunk metadata" },
@@ -92,10 +85,13 @@ Primary skills demonstrated:
     { title: "Return and observe", description: "Citations, safe fallback, evaluation artifacts, request IDs and readiness state" }
   ]}
 />
+</Architecture>
 
 The ownership boundaries are explicit: PostgreSQL owns identity and lifecycle, source storage owns original PDFs, ChromaDB owns retrievable evidence, and the evaluation workflow owns completed benchmark artifacts.
 
 ## RAG pipeline
+
+I kept chunks within page boundaries so a reviewer can open the cited page. The defaults allow 1,200 characters per chunk with up to 200 characters of overlap to preserve context near a split. This adds some duplicate text to the index. A local all-MiniLM-L6-v2 model embeds both passages and queries for ChromaDB.
 
 <div className="my-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
   {[
@@ -232,27 +228,33 @@ The evidence view exposes the factors behind the answerability decision alongsid
 
 ## Unsupported-answer safety
 
-The same retrieval path can produce three intentionally different outcomes:
+**Which copy of the handbook controls?** Follow a question through the local fictional AtlasWorks handbook. Retrieval finds candidate passages. The evidence gate decides whether they support the request before any optional generation. This example needs no provider or upload.
 
 <div className="my-8 grid gap-4 lg:grid-cols-3">
   <article className="rounded-panel border border-[rgb(var(--accent-rgb)/0.34)] bg-[rgb(var(--accent-rgb)/0.08)] p-5 shadow-card">
-    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent">01 · Supported</span>
+    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent">Supported</span>
     <h3 className="mt-3 text-lg font-bold text-ink">Evidence passes, provider available</h3>
-    <p className="mt-3 text-sm leading-7 text-ink-muted">Generate an evidence-bound answer and attach page-level citations and diagnostics.</p>
+    <p className="mt-3 text-sm leading-7 text-ink-muted">The approved repository version takes precedence over a conflicting printed copy. The answer cites page 12.</p>
   </article>
   <article className="rounded-panel border border-[rgb(var(--violet-rgb)/0.32)] bg-[rgb(var(--violet-rgb)/0.08)] p-5 shadow-card">
-    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-muted">02 · Degraded</span>
+    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-muted">Degraded</span>
     <h3 className="mt-3 text-lg font-bold text-ink">Evidence passes, provider unavailable</h3>
-    <p className="mt-3 text-sm leading-7 text-ink-muted">Return citation-only evidence and identify the provider failure without calling the question unsupported.</p>
+    <p className="mt-3 text-sm leading-7 text-ink-muted">For that same question, the reader can still inspect the page 12 evidence if generation fails. The interface identifies citation-only fallback.</p>
   </article>
   <article className="rounded-panel border border-line bg-[rgb(var(--surface2-rgb)/0.72)] p-5 shadow-card">
-    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">03 · Rejected</span>
+    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">Rejected</span>
     <h3 className="mt-3 text-lg font-bold text-ink">Evidence does not support the question</h3>
-    <p className="mt-3 text-sm leading-7 text-ink-muted">Block generation and return a controlled unsupported response instead of speculative prose.</p>
+    <p className="mt-3 text-sm leading-7 text-ink-muted">Which password manager is approved? The retrieved text supplies no product name. The gate declines the question before calling a model.</p>
   </article>
 </div>
 
-This separation prevents weak evidence and provider outages from collapsing into the same ambiguous “no answer” state.
+<WalkthroughCheck question="What happens if both generation providers fail?">
+
+After bounded attempts, including a secondary provider when configured, supported evidence remains available as citations. With generation disabled, the reader can also inspect the passages directly.
+
+The [provider failure tests](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/tests/test_answer_generation_service.py#L241-L295) check fallback behavior. The [separate holdout](/case-studies/policygpt-enterprise#final-holdout-evaluation) measures answer and refusal outcomes on one handbook.
+
+</WalkthroughCheck>
 
 <ScreenshotGallery
   title="Unsupported-answer guardrail"
@@ -285,9 +287,9 @@ The final decision uses these diagnostics to explain why evidence was accepted o
   title="Confidence scoring"
   items={[
     {
-      label: "Interpretable answerability diagnostics combining retrieval strength, policy-term coverage, direct support, numeric consistency, and scope-risk checks.",
+      label: "Saved evaluation showing how confidence varies across supported and unsupported questions.",
       image: "/images/case-studies/policygpt/08-policygpt-confidence-diagnostics.png",
-      alt: "PolicyGPT Enterprise confidence diagnostics with retrieval strength, policy-term coverage, direct support, numeric consistency, and scope-risk factors"
+      alt: "PolicyGPT confidence dashboard with supported and unsupported case averages and confidence bands"
     }
   ]}
 />
@@ -296,13 +298,15 @@ The final decision uses these diagnostics to explain why evidence was accepted o
 
 | Measure | Saved local run |
 | --- | --- |
-| Benchmark cases passed | **23/24** |
-| Correct refusals | **4/4** |
+| Benchmark cases passed | **{holdout.passed}** |
+| Correct refusals | **{holdout.declined}** |
 | Request errors | **0** |
 | Expected-page retrieval and answer-readiness accuracy | **100% each** |
 | Generated answers returned for answer-ready cases | **20/20** |
 
-The one scored miss came from the keyword checker expecting “locked” when the generated answer said “lock.” The saved run retains that failure. This controlled holdout uses one fictional handbook and measures behavior on those 24 cases.
+The later local run on 21 November 2026 used 20 supported questions and four unsupported ones about a single fictional HR handbook. The evaluator checked the top five retrieved passages, whether the system should answer and whether the response included expected terms. A page hit alone cannot establish answer quality.
+
+On the unattended-device question, the answer said “lock” and the checker expected “locked.” I kept that miss in the score. The <EvidenceLink href={holdout.url}>holdout report</EvidenceLink> describes this fixture, separate from the backend and frontend test suites. Broader enterprise performance remains unverified.
 
 <ScreenshotGallery
   title="Final evaluation dashboard"
@@ -320,10 +324,10 @@ The Evaluation console reads saved JSON and CSV artifacts. A previous provider-d
 
 ## Docker and operations
 
-The v0.3.0 baseline is release-like local orchestration, not a production deployment.
+The v0.3.0 release uses Docker Compose for local reproduction. Its health checks establish that the services are ready to accept requests. The separate holdout measures how the application responds.
 
-<ArchitectureBlock
-  title="Dependency-aware startup"
+<VisualFlow
+  title="Startup Workflow"
   steps={[
     { title: "PostgreSQL healthy", description: "Database health gate passes" },
     { title: "Alembic migration completes", description: "Schema authority exits successfully" },
@@ -416,7 +420,7 @@ The verified repository baseline includes:
   {[
     ["230", "Backend tests"],
     ["128", "Frontend tests"],
-    ["23/24", "Final holdout cases passed"],
+    [holdout.passed, "Final holdout cases passed"],
     ["Passed", "Frontend lint"],
     ["Passed", "Production build"],
     ["Verified", "Docker Compose health and release workflow"]

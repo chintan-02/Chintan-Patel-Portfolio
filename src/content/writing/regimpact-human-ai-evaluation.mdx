@@ -1,20 +1,13 @@
 import {
   ArchitectureBlock,
-  CaseStudyHero,
   ClaimBoundary,
   EvaluationScorecard,
   MetricCard
 } from '../../components/mdx/MDXComponents.jsx';
 
-<CaseStudyHero
-  label="AI Evaluation Case Study"
-  meta="Published November 2026 · 13 min read"
-  title="When AI Labels Aren’t Ground Truth: Building a Governed Human-Evaluation Pipeline"
-  description="How RegImpact AI moved from dual-model silver labels to a blinded, held-out human evaluation with reproducible evidence, explicit promotion boundaries, and a path to independent multi-human adjudication."
-  badges={["70-clause holdout", "Blinded review", "SHA-256 evidence"]}
-/>
+## What agreement can establish
 
-## The model output was useful—but it was not truth
+The evaluation used one blinded human reference. Independent human adjudication remains pending. The reported consensus accuracy applies to 42 correct labels among 51 covered clauses. The other 19 clauses matter just as much when estimating how much review work remains.
 
 RegImpact AI needed more labelled regulatory clauses than one person could review manually. Two local language models could accelerate that work by assigning one of seven legal-function labels: obligation, permission, prohibition, definition, reporting requirement, record-retention requirement, or non-obligation.
 
@@ -45,21 +38,11 @@ The pipeline starts with a fixed corpus campaign and two independently configure
   { title: "Adjudicate separately", description: "Use independent human A/B review before any ground-truth claim" }
 ]} />
 
-```text
-corpus campaign
-→ immutable experiment manifest
-→ model A + model B
-→ governed consensus
-→ document-held-out sample
-→ blinded human reference
-→ metrics + disagreement records
-→ cryptographic evidence receipt
-→ independent multi-human adjudication gate
-```
+
 
 The order matters. If a reviewer sees model output before labelling, the evaluation can measure anchoring as much as model quality. If the holdout contains clauses from documents also used for training, near-duplicate legal language can inflate the result. If the threshold is supplied differently at each command, the final report can no longer prove which policy produced the labels.
 
-## Holding out documents, not random sentences
+## Holding out whole documents
 
 Regulatory documents repeat terminology, section structure, definitions, and drafting patterns. A random clause split can place text from the same document on both sides of the evaluation boundary.
 
@@ -126,7 +109,7 @@ I changed the design so the experiment manifest owns the threshold. Downstream c
 
 This was not a model-quality improvement. It was provenance engineering. A metric is only reproducible when the policy that selected its examples is reproducible too.
 
-## Evidence packaging, not screenshots
+## What the evidence package preserves
 
 The evaluation command generated a self-contained evidence directory containing:
 
@@ -207,4 +190,4 @@ I now treat evaluation governance as a system with its own requirements:
 
 The result was more than a model comparison. It became an inspectable path from weak supervision to human evidence, with explicit gates preventing an exploratory result from silently becoming “ground truth.”
 
-The implementation, tests, runbooks, and workflow diagrams are available in the [RegImpact AI repository](https://github.com/chintan-02/regimpact-ai). The next article will cover the companion-readiness work: designing delegated, read-only AI access before building the agent runtime.
+The [packaging script](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/scripts/package_human_silver_evaluation.py) and [comparison tests](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/tests/test_silver_labeling.py) show how the workflow rejects reused annotator identities and unresolved disagreements. These checks verify the process. The reported scores come from the recorded evaluation. See also [who may retrieve the evidence](/writing/regimpact-secure-ai-companion).

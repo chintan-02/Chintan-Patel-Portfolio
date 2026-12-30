@@ -1,3 +1,4 @@
+import { checker, holdout, registry, walkthrough } from './projectEvidence.js';
 // Curated from the existing case studies; role labels are navigation, not fit scores.
 export const roleEvidence = {
   retrieval: {
@@ -5,15 +6,15 @@ export const roleEvidence = {
     title: 'Policy answers grounded in page citations',
     summary: 'PDF extraction, chunking, SentenceTransformer embeddings, and ChromaDB retrieval connect policy questions to page-level evidence.',
     decision: 'Gate evidence before generation. Unsupported questions and provider failures have separate fallback paths, so a fluent answer is not mistaken for a supported one.',
-    proof: 'The final local holdout passed 23/24 cases, correctly declined 4/4 unsupported questions, and recorded zero request errors.',
+    proof: `The final local holdout passed ${holdout.passed} cases, correctly declined ${holdout.declined} unsupported questions, and recorded zero request errors.`,
     boundary: 'Verified local Docker Compose release. The 24 cases use a fictional handbook. The only scored miss was an exact-keyword mismatch.',
     stack: ['FastAPI', 'ChromaDB', 'SentenceTransformers', 'Evidence gates'],
-    evidenceUrl: 'https://github.com/chintan-02/policygpt-enterprise#evaluation-framework', evidenceLabel: 'View evaluation results'
+    evidenceUrl: holdout.url, evidenceLabel: 'View evaluation results'
   },
   hybrid: {
     projectSlug: 'regimpact-ai', label: 'Hybrid search & review', category: 'Retrieval engineering',
     title: 'Hybrid retrieval for regulatory review',
-    summary: 'Section-level change detection, obligation analysis, and keyword-plus-vector retrieval support proposed control mappings.',
+    summary: 'Hybrid search finds relevant sections. A separate token-overlap score ranks possible controls for each obligation.',
     decision: 'Keep source lineage attached to proposed impacts and require authorized human review before consequential decisions.',
     proof: 'Inspect the retrieval implementation and how the reviewer workflow preserves source lineage from a changed section to a proposed control.',
     boundary: 'Verified local reviewer workflow with historical Azure staging validation. Analysts review proposed mappings.',
@@ -25,20 +26,20 @@ export const roleEvidence = {
     title: 'Validated tool calls across conversation turns',
     summary: 'Google ADK and Gemini turn follow-up requests into structured filter changes. A React client carries validated filters across turns and FastAPI searches the catalogue.',
     decision: 'Validate filter changes in Python and let the catalogue determine which products match.',
-    proof: 'The paced hosted walkthrough passed 5/5 conversations and 25/25 turns. The repository includes the conversation fixtures.',
-    boundary: 'Public demo with a 13-item catalogue. Results describe scripted turns with paced requests.',
+    proof: `The paced hosted walkthrough passed ${walkthrough.conversations} conversations and ${walkthrough.turns} turns. The repository includes the conversation fixtures.`,
+    boundary: 'The scripted jacket tests used a separate sample catalogue. Current service availability is unverified.',
     stack: ['Google ADK', 'Gemini', 'FastAPI', 'Cloud Run'],
-    evidenceUrl: 'https://github.com/chintan-02/product-finder-adk-agent/blob/main/backend/eval/conversations.json', evidenceLabel: 'View conversation fixtures'
+    evidenceUrl: walkthrough.url, evidenceLabel: 'View conversation fixtures'
   },
   claimChecking: {
     projectSlug: 'resumeiq', label: 'Claim checking', category: 'LLM output validation',
     title: 'Check generated resume claims against their evidence',
     summary: 'ResumeIQ cites exact resume passages for job requirements. Optional Claude drafting uses cited evidence, and an edited draft requires rechecking before approval.',
     decision: 'Use deterministic checks for stronger ownership verbs, new tools, unsupported numbers, and scope changes. Ask users to review the result before approving it.',
-    proof: 'The checker blocked 20/20 overstated drafts and incorrectly blocked 3/20 honest drafts on its synthetic holdout.',
+    proof: `The checker blocked ${checker.blocked} overstated drafts and incorrectly blocked ${checker.falsePositives} honest drafts on its synthetic holdout.`,
     boundary: 'Small synthetic holdout with AI-drafted labels. The live model audit also flagged borderline drafts.',
     stack: ['Next.js', 'FastAPI', 'Claude API', 'Output validation'],
-    evidenceUrl: 'https://github.com/chintan-02/resumeiq/blob/main/evals/reports/claimcheck_v3/REPORT.md', evidenceLabel: 'View the claim-check report'
+    evidenceUrl: checker.url, evidenceLabel: 'View the claim-check report'
   },
   matching: {
     projectSlug: 'resumeiq', label: 'Evidence matching', category: 'Applied NLP',
@@ -56,7 +57,7 @@ export const roleEvidence = {
     summary: 'React presents extracted clinical fields for correction, then supports prediction, clinician accept or override, and a backend-generated PDF snapshot.',
     decision: 'Require explicit intake review and keep model output separate from the clinician decision. The backend owns the persisted assessment and review history.',
     proof: 'The case study includes actual captures of extraction, review, sign-off, reports, and the system architecture.',
-    boundary: 'Public educational demo. A clinician review workflow is implemented. Clinical validation and credential verification are outside its scope.',
+    boundary: 'Synthetic educational demo with clinician review. Clinical validation and credential verification are outside its scope.',
     stack: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL']
   },
   backend: {
@@ -93,8 +94,8 @@ export const roleEvidence = {
     title: 'Safety-sensitive evaluation for triage routing',
     summary: 'The final 273-feature LightGBM V2 registry targets ESI 3/4/5. Explicit safety rules handle higher-acuity escalation outside the classifier.',
     decision: 'Evaluate macro F1, ESI 5 performance, unsafe downgrades, and calibration separately. The selected model retained raw scores after calibrated candidates missed class-level guardrails.',
-    proof: 'The case study links final registry metrics: 70.37% macro F1, 54.70% ESI 5 F1, and 0.68% true ESI 3 cases predicted as ESI 5.',
-    boundary: 'Offline evaluation of the selected model. The demo uses raw model scores and requires a clinical review step.',
+    proof: `The offline registry reports ${registry.macroF1} macro F1, ${registry.esi5F1} ESI 5 F1, and ${registry.downgrade} of true ESI 3 cases predicted as ESI 5.`,
+    boundary: 'The model card describes an earlier run. API parity remains unverified. Synthetic demo inputs require clinician review.',
     stack: ['LightGBM', 'Feature engineering', 'Error analysis', 'Calibration'],
     writingUrl: '/writing/lightgbm-vs-xgboost', writingLabel: 'Read the model-selection walkthrough'
   }

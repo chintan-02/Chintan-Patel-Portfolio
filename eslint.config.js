@@ -7,6 +7,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 export default [
   {
     ignores: [
+      '.agents/**',
       '**/node_modules/**',
       '**/dist/**',
       '**/build/**',

@@ -1,12 +1,111 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, GitBranch, Search, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { ResponsiveImage } from '../ui/ResponsiveImage.jsx';
-import { projects } from '../../data/projects.js';
-const entries=[
-{slug:'triageai',category:'HEALTHCARE MACHINE LEARNING',subtitle:'Clinical intake, with a human in control.',description:'Clinical notes become reviewable fields and ESI care-routing suggestions. Clinicians inspect the evidence, edit the intake, and make the final decision.',status:'Live educational demo',image:'/images/case-studies/triageai/05-prediction-result.png',alt:'TriageAI prediction and clinician sign-off screen',metrics:[['70.4%','Macro F1 · offline ESI 3/4/5 test set'],['0.68%','ESI 3 → 5 under-triage · lower is better']],scope:'Offline test-set under-triage: share of true ESI 3 cases predicted as ESI 5. Educational decision support; not clinically validated.'},
-{slug:'regimpact-ai',category:'REGULATORY INTELLIGENCE',subtitle:'From regulatory changes to reviewed decisions.',description:'Compare regulation versions, identify affected obligations, and retrieve relevant controls. Every proposed impact stays connected to its sources and an authorized reviewer.',status:'Ephemeral Azure staging',metrics:[['Hybrid','Keyword + vector retrieval'],['Human review','Approval before consequential decisions']],scope:'Verified staging release. Provision → validate → preserve evidence → teardown.'},
-{slug:'policygpt',category:'RETRIEVAL-AUGMENTED GENERATION',subtitle:'A useful answer shows its sources.',description:'Search policy PDFs, inspect page-level citations, and see when the evidence is insufficient. Retrieval, evidence gates, and provider failures are explicit parts of the system.',status:'Local Docker release',image:'/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png',alt:'PolicyGPT answer with supporting policy sources and page citations',metrics:[['23/24','Local holdout cases passed'],['358 tests','Release-snapshot test suite']],scope:'Controlled holdout using a fictional policy handbook.'},
-{slug:'resumeiq',category:'APPLIED NLP',subtitle:'Tailor a resume from evidence.',description:'Match requirements to exact resume passages and check rewritten bullets for unsupported claims.',status:'Live educational demo',image:'/images/case-studies/resumeiq/demo-v2.webp',alt:'ResumeIQ fit map with highlighted resume evidence',metrics:[['0.77','Macro-F1 · synthetic holdout'],['20/20','Overstated drafts blocked · synthetic holdout']],scope:'Candidate decision support evaluated on synthetic data.'},
-{slug:'product-finder-ai-agent',category:'TOOL-CALLING AGENT',subtitle:'Catalogue filters carry across turns.',description:'Refine a natural-language product search across turns. The app shows which filters are active and asks before relaxing a budget.',status:'Live portfolio demo',image:'/images/case-studies/product-finder/search-home.webp',alt:'Product Finder search screen with example queries and the sample jacket walkthrough',metrics:[['5/5','Hosted scripted conversations passed'],['25/25','Hosted scripted turns passed']],scope:'Scripted evaluation on a fixed sample catalogue.'}];
-function RegulationVisual(){return <div className="system-visual"><div className="screen-chrome">● ● ● <span>REGIMPACT / SYSTEM WORKFLOW</span></div><div className="system-visual-body"><p className="folio-kicker">SOURCE TO DECISION</p><h3>Regulation changes.<br/><em>Evidence stays connected.</em></h3>{[[GitBranch,'Compare versions','Changed sections and source lineage'],[Search,'Retrieve context','Obligations and relevant controls'],[ShieldCheck,'Review the proposal','Authorized analyst approval']].map(([Icon,title,text])=><div className="workflow-step" key={title}><Icon size={23}/><div><strong>{title}</strong><p>{text}</p></div></div>)}<p className="scope-note">Workflow illustration · not a live service monitor</p></div></div>;}
-export function FeaturedProjects(){return <section id="selected-work" className="folio-section combined-work"><div className="folio-wrap"><div className="folio-section-head"><div><p className="folio-kicker">02 / SELECTED WORK</p><h2>Different problems.<br/>Complete <em>systems.</em></h2></div><p>Machine learning, regulatory intelligence, and grounded retrieval—with the product and its operating boundaries in view.</p></div><div className="combined-projects">{entries.map((item,index)=>{const p=projects.find(p=>p.slug===item.slug);return <article className={`combined-project ${index%2?'project-reversed':''}`} key={item.slug}><div className="combined-visual">{item.image?<Link className="screen-link" to={p.caseStudyUrl} aria-label={`View ${p.title} case study`}><div className="screen-chrome">● ● ● <span>{p.title}</span><ArrowUpRight size={15}/></div><div className="combined-screen"><ResponsiveImage src={item.image} alt={item.alt} sizes="(min-width:1024px) 530px, 90vw"/></div><p className="capture-note">Actual product capture<span>{item.status}</span></p></Link>:<RegulationVisual/>}</div><div className="combined-copy"><p className="folio-kicker">0{index+1} / {item.category}</p><p className="release-label">● {item.status}</p><h3>{p.title}</h3><p className="project-subtitle">{item.subtitle}</p><p className="project-description">{item.description}</p><div className="combined-metrics">{item.metrics.map(([value,label])=><div key={value}><strong>{value}</strong><span>{label}</span></div>)}</div><div className="project-tags">{p.homepage.stack.map(t=><span key={t}>{t}</span>)}</div><p className="scope-note">{item.scope}</p><div className="combined-actions"><Link className="folio-primary" to={p.caseStudyUrl}>View case study <ArrowUpRight size={16}/></Link><a className="folio-secondary" href={p.liveUrl||p.githubUrl} target="_blank" rel="noopener noreferrer">{p.liveUrl?'Try demo':'GitHub'} <ArrowUpRight size={16}/></a></div>{item.slug==='regimpact-ai'&&<Link className="text-link" to="/engineering#staging-lifecycle">Read the engineering decision <ArrowRight size={15}/></Link>}</div></article>;})}</div><Link to="/projects" className="more-work"><span>THE FULL COLLECTION</span><strong>Explore all projects <span>and earlier experiments</span></strong><ArrowUpRight size={20}/></Link></div></section>;}
+import { projects, selectedProjects, walkthroughUrl } from '../../data/projects.js';
+import { holdout } from '../../data/projectEvidence.js';
+import './selected-work.css';
+
+const entries = selectedProjects(projects);
+const copy = {
+  'regimpact-ai': {
+    question: 'When a regulation changes, which controls need another look?',
+    decision: <>AI proposes. <span>Authorized humans decide.</span></>,
+    detail: 'I built a workflow that combines text and vector search to find source sections. A separate token-overlap rule ranks controls for an analyst to review.',
+    tech: ['FastAPI', 'Next.js', 'PostgreSQL + pgvector'],
+    scope: 'The synthetic walkthrough was recorded locally after the Azure staging release.'
+  },
+  triageai: {
+    question: 'How can clinicians check a triage suggestion before acting on it?',
+    decision: 'Clinicians can override the model.',
+    detail: 'I integrated LightGBM into our SAIT team’s workflow. Separate safety rules can escalate a case to ESI 2 before clinician review.',
+    tech: ['React', 'FastAPI', 'LightGBM'],
+    scope: 'Educational use only. No clinical validation. Use synthetic data. Backend availability is unverified.',
+    caption: 'Clinician review'
+  },
+  policygpt: {
+    question: 'When should a policy assistant decline to answer?',
+    decision: 'Answers cite the source page.',
+    detail: <>PolicyGPT passed <strong>{holdout.passed}</strong> local holdout cases and correctly declined <strong>{holdout.declined}</strong> unsupported questions.</>,
+    tech: ['FastAPI', 'ChromaDB', 'Docker Compose'],
+    scope: 'I tested against one fictional handbook. Enterprise performance is unverified.',
+    caption: 'Answer with page citations'
+  }
+};
+
+function Capture({ project: p, lead, caption }) {
+  return (
+    <Link className="screen-link" to={p.caseStudyUrl} aria-label={`View ${p.title} case study`}>
+      <div className="screen-chrome">
+        <span className="window-dots" aria-hidden="true">● ● ●</span><span>{caption ?? p.title}</span><ArrowUpRight size={15} />
+      </div>
+      <div className="combined-screen">
+        <ResponsiveImage {...p.homepageVisual} fetchPriority="low" sizes="(min-width:1280px) 526px, (min-width:761px) 43vw, 92vw" />
+      </div>
+      {lead && <p className="capture-note">{p.homepage.capture}<span>{p.homepage.captureScope}</span></p>}
+    </Link>
+  );
+}
+
+function Actions({ project: p }) {
+  return (
+    <div className="showcase-links">
+      <div className="combined-actions">
+        <Link className="folio-primary" to={p.caseStudyUrl}>View case study <ArrowUpRight size={16} /></Link>
+        <Link className="folio-secondary" to={walkthroughUrl(p)}>Walkthrough <ArrowRight size={16} /></Link>
+        <a className="text-link" href={p.githubUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a>
+      </div>
+      {p.slug === 'regimpact-ai' && (
+        <Link className="text-link" to="/engineering#staging-lifecycle">Inspect the staging release <ArrowRight size={15} /></Link>
+      )}
+    </div>
+  );
+}
+
+function Study({ project: p, lead }) {
+  const home = p.homepage;
+  const story = copy[p.slug];
+  return (
+    <article className={lead ? 'showcase-lead' : 'showcase-pair'}>
+      <div className="showcase-heading">
+        <p className="folio-kicker">{home.category}<span>{home.status}</span></p>
+        <h3>{p.title}</h3>
+        <p>{story.question}</p>
+      </div>
+      <Capture project={p} caption={story.caption} lead={lead} />
+      <div className="showcase-body">
+        <div className="showcase-decision">
+          <h4>{story.decision}</h4>
+          <p>{story.detail}</p>
+          {lead && <p className="showcase-example">Sample regulatory deadline <strong>{home.metrics[0].value}</strong><br />The analyst deferred the control mapping.</p>}
+        </div>
+        <div className="project-tags">
+          {home.stack.filter(t => story.tech.includes(t)).map(t => <span key={t}>{t}</span>)}
+        </div>
+        <p className="scope-note">{story.scope}</p>
+        <Actions project={p} />
+      </div>
+    </article>
+  );
+}
+
+export function FeaturedProjects() {
+  return (
+    <section id="selected-work" className="folio-section combined-work showcase">
+      <div className="folio-wrap">
+        <div className="folio-section-head">
+          <div>
+            <p className="folio-kicker">02 / SELECTED WORK</p>
+            <h2>From real problems<br />to <em>working systems.</em></h2>
+          </div>
+          <p>Three practical AI projects where people can review a change, override a prediction or check the source of an answer.</p>
+        </div>
+        <div className="showcase-grid">
+          {entries.map((p,i) => <Study key={p.slug} project={p} lead={i === 0} />)}
+        </div>
+        <Link to="/projects" className="more-work">
+          <span>THE FULL COLLECTION</span><strong>All projects</strong><ArrowUpRight size={20} />
+        </Link>
+      </div>
+    </section>
+  );
+}

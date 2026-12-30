@@ -9,12 +9,13 @@ export function Contact() {
   const items = [
     { label: 'Email', value: siteMeta.email, href: `mailto:${siteMeta.email}`, icon: Mail, ariaLabel: `Email ${siteMeta.name}` },
     { label: 'LinkedIn', value: siteMeta.linkedin.replace('https://www.', '').replace(/\/$/, ''), href: siteMeta.linkedin, icon: BrandLinkedin, ariaLabel: 'Open Chintan Patel LinkedIn profile' },
-    { label: 'GitHub', value: 'github.com/chintan-02', href: siteMeta.github, icon: BrandGithub, ariaLabel: 'Open Chintan Patel GitHub profile' }
+    { label: 'GitHub', value: 'github.com/chintan-02', href: siteMeta.github, icon: BrandGithub, ariaLabel: 'Open Chintan Patel GitHub profile' },
+    {label:'Resume', value:'Download Resume (PDF)', href:siteMeta.resume, icon:FileText, ariaLabel:'Download Resume (PDF)', download:true}
   ];
 
   const context = [
     { icon: MapPin, label: 'Based in', value: siteMeta.location },
-    { icon: Compass, label: 'Focus', value: 'ML products · RAG · Full-stack AI systems' }
+    { icon: Compass, label: 'Focus', value: 'Python APIs · Retrieval · Evaluated AI workflows' }
   ];
 
   return (
@@ -61,7 +62,8 @@ export function Contact() {
               <a
                 href={item.href}
                 key={item.label}
-                target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+                download={item.download}
+                target={item.download || item.href.startsWith('mailto:') ? undefined : '_blank'}
                 rel={item.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
                 aria-label={item.ariaLabel}
                 className="group block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
@@ -72,8 +74,7 @@ export function Contact() {
           })}
         </div>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button href={siteMeta.resume} download variant="onDarkAccent"><FileText className="h-4 w-4" />Download Resume</Button>
-          <Button href="/projects" variant="onDark">View Projects</Button>
+          <Button href="/projects" variant="onDarkAccent">View Projects</Button>
         </div>
       </div>
     </section>

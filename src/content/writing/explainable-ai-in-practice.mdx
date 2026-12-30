@@ -1,101 +1,25 @@
-import { CaseStudyHero, MetricCard } from '../../components/mdx/MDXComponents.jsx';
+Three interfaces can display the same word, “evidence”, and offer three different ways for a reviewer to catch a mistake. To compare them, start with what a person can challenge before accepting the result.
 
-<CaseStudyHero
-  label="Technical Writing"
-  meta="Published July 2026 · 5 min read"
-  title="What 'Explainable AI' Actually Means in Practice"
-  description="Explainability solves a different problem in each project: clinical review evidence, transparent resume signals, or source-backed RAG answers and safe refusal."
-/>
+## Can I correct the input?
 
-## It is not one technique
+In our SAIT team’s TriageAI educational demo, a [synthetic extraction test](https://github.com/chintan-02/triageai-esi-care-routing/blob/06d5b670a9a8b4f055cf160019de6b547e31588d/tests/backend/test_clinical_nlp_demo_flow.py) expects a missing field alongside a safety cue. A snippet lets a reviewer compare the extracted value with the text before requesting prediction.
 
-Explainable AI is often described as a model feature: add SHAP or feature importance and the system becomes explainable.
+That helps find a parsing error. It leaves open how much the feature contributed to a LightGBM score. A separate rule can change the suggestion after scoring, and the clinician can override it. An explanation that shows only feature importance would miss those later decisions. [The intake walkthrough](/writing/clinical-nlp-safety-layer) follows the boundary.
 
-That is too narrow.
+## Can I defend the claim?
 
-After building three different systems, I found that explainability changes depending on who needs to review the output, what action may follow, and what kind of failure matters.
+ResumeIQ asks whether a proposed sentence overstates a particular piece of experience. A cited line and the [checker’s reason](https://github.com/chintan-02/resumeiq/blob/69863f0ab818e279ec21fb018a58ec9ff1be1f7e/apps/api/src/resumeiq_api/rewrite.py) let the candidate inspect a tool name or responsibility level. A similarity percentage cannot settle that question.
 
-## TriageAI: explain the model and the workflow around it
+The [Kubernetes example](/writing/resume-intelligence-multi-signal) exposes a false positive. Making the rule visible gives the person grounds to challenge it. The explanation itself can be wrong.
 
-For ESI care routing, the question is not only “why did the model assign this class?”
+## Can I inspect the policy?
 
-The clinician also needs to know:
+PolicyGPT gives the reader a page to open. The [evidence decision](https://github.com/chintan-02/policygpt-enterprise/blob/c47d8601ea4c4354d31c192618d462a9c4f13759/app/services/confidence_service.py) can still reject a topically close page if it fails to support the question. When generation is unavailable, citations can remain useful without generated wording.
 
-- which intake values were used
-- what came from free-text extraction
-- which evidence snippets supported those fields
-- which information was missing
-- what each class probability was
-- whether a safety rule changed the routing result
-- who accepted or overrode the output
-- what evidence was preserved afterward
+A reader can check a policy sentence against the passage, but a citation alone cannot establish that the correct document version was indexed. [Refusal and fallback](/writing/evidence-gated-rag) therefore need distinct states.
 
-<MetricCard
-  label="TriageAI's approach"
-  value="Evidence-linked NLP + probabilities + safety rules + human review"
-  note="The reviewed extraction metadata, model output, safety escalation, clinician decision, audit trail, and PDF report form one explainable workflow. Explaining the classifier alone would not make the system safe."
-/>
+## A test for a review screen
 
-## ResumeIQ: separate the signals instead of hiding them
+I would give a reader one wrong extracted value, one honest rewrite blocked by a rule and one unsupported policy question. Ask them to locate the source, explain what changed and identify the action they can take. Record mistaken approvals as well as time to resolution.
 
-*This section describes the original ResumeIQ (v0.9), which is archived. The [current case study](/case-studies/resumeiq) covers the v2 evidence map and claim checker.*
-
-ResumeIQ has a different trust problem.
-
-A single resume score cannot explain whether the issue is parsing, keywords, semantic alignment, skill visibility, structure, or writing quality.
-
-ResumeIQ therefore presents these as separate signals:
-
-- baseline role classification
-- keyword overlap
-- semantic similarity
-- matched and missing skills
-- ATS-style structure and content estimates
-- generic or incomplete wording
-- targeted improvement guidance
-
-The explainability decision shaped the product itself. The user receives components they can inspect instead of one supposedly objective hiring number.
-
-## PolicyGPT: prove the evidence or refuse
-
-A policy RAG system needs to answer a different question:
-
-> Does the indexed evidence directly support this response?
-
-PolicyGPT surfaces page citations, excerpts, retrieval diagnostics, answerability reasons, numeric consistency, direct-support state, and provider availability.
-
-If evidence is insufficient, generation is blocked. If evidence is supported but the provider is unavailable, citation-only evidence remains available.
-
-<MetricCard
-  label="PolicyGPT's approach"
-  value="Answerability diagnostics + citations + truthful fallback"
-  note="The most important explainability feature is not a fluent explanation attached to every answer. It is the system's ability to show why evidence was accepted, expose the source, distinguish provider failure, and admit when the documents cannot answer."
-/>
-
-## The common thread
-
-Across all three projects, the design rule is the same:
-
-**Do not make the user take the system's word for it.**
-
-- show clinical evidence and human decisions where safety matters
-- decompose resume signals where users need actionable feedback
-- cite the source or refuse where unsupported generation is risky
-
-That is the practical meaning of “Intelligence you can trace.”
-
-## What explainability does not guarantee
-
-Explainability does not prove that:
-
-- training data is representative or fair
-- a model is clinically validated
-- an ATS-style estimate reflects a real commercial ATS
-- a cited document is current or legally authoritative
-- a confidence score is a guaranteed probability of correctness
-- a system is secure or production-ready
-
-Explainability makes reasoning and evidence more inspectable. Reliability still depends on data quality, evaluation, governance, monitoring, human review, and clearly documented limitations.
-
-The case study shows how the handbook citation and insufficient-evidence refusal appear in the console. [PolicyGPT Enterprise case study](/case-studies/policygpt-enterprise).
-
+That is a proposed usability test. The existing software checks establish specific behaviours without showing whether a person will catch the mistakes.

@@ -5,16 +5,16 @@ export const technicalExperience = [
     location: 'Gujarat, India',
     period: 'Jan 2023 – Dec 2024',
     summary:
-      'Built client-facing web products, managed delivery, and translated requirements into usable software for business clients.',
+      'Translated client requirements into responsive JavaScript interfaces, integrated REST APIs and deployed updates based on client feedback.',
     tags: ['Web Development', 'UI/UX Design', 'JavaScript', 'Client Management']
   },
   {
     role: 'Web Developer',
-    org: 'Divyaraj Design INC.',
+    org: 'Divyaraj Design Inc.',
     location: 'Gujarat, India',
     period: 'Oct 2021 – Nov 2022',
     summary:
-      'Developed and maintained client web projects, contributing to design implementation, front-end development, and collaborative delivery.',
+      'Built and tested responsive client interfaces across browsers using HTML, CSS and JavaScript.',
     tags: ['Web Development', 'Front-End', 'Design']
   }
 ];

@@ -1,0 +1,38 @@
+A reviewer uploads a revised regulation. The service accepts it, but the queue is down. Would another upload repair the problem, create duplicate work or just return the same job?
+
+The answer depends on which part of the request survived. In RegImpact AI the most useful identifier for investigating that question is the ingestion job ID.
+
+## What the request finishes
+
+The [FastAPI upload handler](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/api.py#L435-L469) requires admin access, reads a bounded upload and validates the document before queuing it. An invalid file can fail immediately. The caller still pays the cost of transferring, checking and storing the document.
+
+Inside a database transaction, [queue_ingestion](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/ingestion_service.py#L67-L138) looks up the regulation within the organization. An existing job for that organization, regulation and content hash comes back with `created` set to false. A new upload writes the document to object storage and records a job and an outbox event in PostgreSQL.
+
+The endpoint returns HTTP 202 with job information. A client can look up the job to see how far it got. Reposting identical bytes can return the existing failure, which makes a blind upload retry a poor recovery strategy.
+
+## The gap between saving and sending
+
+Publishing directly to Redis before committing the job risks a worker looking up a row that never commits. Committing first leaves a different gap if the process exits before sending.
+
+The outbox puts the **intent to publish** in the same database transaction as the new job. A separate [dispatcher](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/dispatcher.py) runs the [publisher](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/outbox.py). It locks due rows, skips locked ones and sends identifiers to a Dramatiq actor. Only after the send does it record publication.
+
+| Interruption | What to inspect |
+| --- | --- |
+| Database transaction rolls back | Neither new row should survive. Object storage is outside the transaction, so check for an unreferenced upload. |
+| Redis rejects the send | The event can remain pending with a later attempt time. Repeated failure can exhaust delivery attempts. |
+| Send succeeds but publication fails to commit | The dispatcher may send the same work again. |
+| Worker stops after claiming | Check the lease and retry state before assuming another worker can take over. |
+
+## Why the worker needs a lease
+
+The [worker](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/tasks.py) claims work in a short transaction. A live lease prevents a competing claim. The job processor checks the lease token so an old owner cannot simply resume with stale authority. Expiry permits another claim when the job is eligible. It does not itself put a message back on the queue.
+
+The [reliability tests](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/tests/test_ingestion_reliability.py) cover competing and expired claims, bounded delay, exhausted publication and administrative replay. Those checks support a recovery design. They cannot establish exactly-once effects across three stores or a recovery time under load.
+
+## A schedule is another source of work
+
+The [source monitor](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/source_monitor.py) records due checks as `source.check` events. A check can queue ingestion through the same function as an upload. The scheduler has no role in accepting a manual upload.
+
+Processing can make text available for [section retrieval](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/retrieval.py). The [control mapper](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/control_mapping.py) separately ranks candidates by shared terms divided by distinct terms in their union. Neither step grants permission to approve a mapping. An [authorized reviewer](https://github.com/chintan-02/regimpact-ai/blob/89cea6bedce85935c546d592d2e92d7d53e615fc/apps/api/src/regimpact/review_api.py) still owns the decision.
+
+That distinction also matters during [a deployment](/writing/regimpact-azure-deployment). An HTTP readiness check can pass while an outbox is falling behind. For an operational check I would pair endpoint readiness with the age of the oldest due event and a trace of one job through completion.

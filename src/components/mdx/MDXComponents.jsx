@@ -29,7 +29,26 @@ export function MetricCard({ label, value, note }) {
   );
 }
 
-export function TechStackBlock({ items = [] }) {
+export function TechStackBlock({ items = [], groups }) {
+  if (groups) {
+    return (
+      <dl className="study-stack divide-y divide-line rounded-panel border border-line bg-[rgb(var(--surface-rgb)/0.65)] px-4 sm:px-5">
+        {groups.map(([category, technologies]) => (
+          <div key={category} className="grid items-center gap-1.5 py-2.5 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:gap-4">
+            <dt className="font-mono text-xs font-medium tracking-wide text-accent">{category}</dt>
+            <dd className="flex min-w-0 flex-wrap gap-1.5 [&>span]:px-2 [&>span]:text-xs">
+              {technologies.map((technology) => (
+                <TechChip key={technology} className="max-w-full [overflow-wrap:anywhere]">
+                  {technology}
+                </TechChip>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
   return (
     <div className="my-7 flex flex-wrap gap-2">
       {items.map((item) => <TechChip key={item}>{item}</TechChip>)}
@@ -80,12 +99,12 @@ export function ClaimBoundary({ verified = [], notClaimed = [] }) {
   );
 }
 
-export function ResponsiveTable({ children, ...props }) {
+export function ResponsiveTable({ children, tableLabel, ...props }) {
   return (
     <div
       className="mdx-table-shell"
       role="region"
-      aria-label="Scrollable data table"
+      aria-label={tableLabel}
       tabIndex={0}
     >
       <table {...props}>{children}</table>
@@ -115,7 +134,7 @@ export function CaseStudyHero({
         </p>
       )}
       {badges.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2" aria-label="Project release and status">
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Project release and status">
           {badges.map((badge) => (
             <span
               key={badge}
@@ -167,26 +186,43 @@ export function CaseStudyHero({
   );
 }
 
+export function EvidenceLink(props) {
+  if (props.href?.startsWith('#')) {
+    return <a className="font-semibold text-accent underline underline-offset-4" {...props} />;
+  }
+  const isInternal = props.href?.startsWith('/');
+  return isInternal ? (
+    <Link
+      className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
+      to={props.href}
+    >
+      {props.children}
+    </Link>
+  ) : (
+    <a
+      className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
+      target="_blank"
+      rel="noopener noreferrer"
+      {...props}
+    />
+  );
+}
+
+// Keep answers in the prerendered document, including when scripts or demo services are unavailable.
+function WalkthroughCheck({ question, children }) {
+  return (
+    <details className="mx-auto my-6 max-w-[78ch] rounded-panel border border-line bg-[rgb(var(--surface-rgb)/0.8)] px-5">
+      <summary className="cursor-pointer py-4 font-semibold text-accent">{question}</summary>
+      <div className="pb-2">{children}</div>
+    </details>
+  );
+}
+
 export const mdxComponents = {
-  a: (props) => {
-    const isInternal = props.href?.startsWith('/');
-    return isInternal ? (
-      <Link
-        className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
-        to={props.href}
-      >
-        {props.children}
-      </Link>
-    ) : (
-      <a
-        className="font-semibold text-accent underline decoration-[rgb(var(--accent-rgb)/0.3)] underline-offset-4"
-        target="_blank"
-        rel="noopener noreferrer"
-        {...props}
-      />
-    );
-  },
+  WalkthroughCheck,
+  a: EvidenceLink,
   table: ResponsiveTable,
+  pre: (props) => <pre {...props} tabIndex={0} />,
   MetricCard,
   EvaluationScorecard,
   ClaimBoundary,

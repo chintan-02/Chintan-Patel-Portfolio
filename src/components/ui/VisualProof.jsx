@@ -2,19 +2,29 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, FileSearch, Image, Layers3, Maximize2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { ResponsiveImage } from './ResponsiveImage.jsx';
+import { imageDimensions } from '../../data/imageVariants.js';
+
 export function ProductPreview({ project, slug, title, className = '' }) {
   const key = slug ?? project?.slug;
   const captures = {
-    triageai: { src: '/images/case-studies/triageai/01-command-center.png', alt: 'TriageAI clinical intake dashboard', href: '/case-studies/triageai' },
+    triageai: { src: '/images/case-studies/triageai/01-command-center.png', alt: 'Synthetic TriageAI dashboard with pending reviews, safety escalations and ESI distribution', href: '/case-studies/triageai' },
     policygpt: { src: '/images/case-studies/policygpt/01-policygpt-citation-backed-answer.png', alt: 'PolicyGPT policy answer with page-level citations', href: '/case-studies/policygpt-enterprise' },
     'regimpact-ai': { src: '/images/regimpact-walkthrough/change-register.png', alt: 'RegImpact change register with the incident notification amendment selected', href: '/case-studies/regimpact-ai' },
     'product-finder-ai-agent': { src: '/images/case-studies/product-finder/search-home.webp', alt: 'Product Finder search interface with example queries', href: '/case-studies/product-finder-ai-agent' }
   };
   const capture = captures[key];
   if (!capture) return null;
+  const previewClass = 'h-auto max-h-[430px] w-full object-contain object-top';
   return <figure className={`overflow-hidden rounded-panel border border-line ${className}`}>
     <Link to={capture.href} aria-label={`Open ${title ?? project?.title ?? key} case study`}>
-      <img src={capture.src} alt={capture.alt} loading="lazy" decoding="async" className="h-auto max-h-[430px] w-full object-contain object-top" />
+      {key === 'triageai' ? (
+        <ResponsiveImage src={capture.src} alt={capture.alt}
+          sizes="(min-width: 1148px) 1056px, (min-width: 640px) calc(100vw - 92px), calc(100vw - 84px)"
+          className={previewClass} />
+      ) : (
+        <img width={imageDimensions[capture.src]?.width} height={imageDimensions[capture.src]?.height} src={capture.src} alt={capture.alt} loading="lazy" decoding="async" className={previewClass} />
+      )}
     </Link>
   </figure>;
 }
@@ -178,6 +188,8 @@ export function ExpandableImage({
       >
         <img
           src={src}
+          width={imageDimensions[src]?.width}
+          height={imageDimensions[src]?.height}
           alt={alt}
           loading={loading}
           decoding="async"
@@ -344,8 +356,11 @@ function getFlowStep(step) {
   return flowLabelOverrides.get(text) ?? { title: text, description: '' };
 }
 
-export function VisualFlow({ title = 'Architecture Flow', steps = [] }) {
+export function VisualFlow({ title, steps = [], presentation = 'workflow' }) {
   if (!steps.length) return null;
+  const inventory = presentation === 'components';
+  const List = inventory ? 'ul' : 'ol';
+  const heading = inventory ? 'System Architecture' : title;
   const gridClass = steps.length <= 6
     ? 'sm:grid-cols-2 lg:grid-cols-3'
     : 'sm:grid-cols-2 lg:grid-cols-4';
@@ -358,15 +373,15 @@ export function VisualFlow({ title = 'Architecture Flow', steps = [] }) {
             <FileSearch className="h-4 w-4" />
           </span>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            {title}
+            {heading ?? 'Architecture Flow'}
           </p>
         </div>
         <span className="rounded-full border border-line bg-[rgb(var(--surface2-rgb)/0.58)] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink-faint">
-          {steps.length} stages
+          {steps.length} {inventory ? 'Components' : 'stages'}
         </span>
       </div>
 
-      <ol className={`mt-5 grid gap-3 ${gridClass}`}>
+      <List aria-label={heading} className={`mt-5 grid gap-3 ${gridClass}`}>
         {steps.map((step, index) => {
           const display = getFlowStep(step);
 
@@ -379,14 +394,16 @@ export function VisualFlow({ title = 'Architecture Flow', steps = [] }) {
                 className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[rgb(var(--accent-rgb)/0.38)] to-transparent opacity-0 transition-opacity group-hover:opacity-100"
                 aria-hidden="true"
               />
-              <div className="flex items-start justify-between gap-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[rgb(var(--accent-rgb)/0.22)] bg-[rgb(var(--accent-rgb)/0.08)] font-mono text-[11px] font-bold text-accent">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-                  Stage
-                </span>
-              </div>
+              {!inventory && (
+                <div className="flex items-start justify-between gap-3" aria-hidden={heading ? true : undefined}>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[rgb(var(--accent-rgb)/0.22)] bg-[rgb(var(--accent-rgb)/0.08)] font-mono text-[11px] font-bold text-accent">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                    Stage
+                  </span>
+                </div>
+              )}
               <h3 className="mt-4 text-base font-bold leading-6 text-ink [overflow-wrap:anywhere]">
                 {display.title}
               </h3>
@@ -398,7 +415,7 @@ export function VisualFlow({ title = 'Architecture Flow', steps = [] }) {
             </li>
           );
         })}
-      </ol>
+      </List>
     </section>
   );
 }

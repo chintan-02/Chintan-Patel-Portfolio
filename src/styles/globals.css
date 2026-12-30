@@ -347,7 +347,8 @@ html.lenis, html.lenis body { height: auto; }
   margin-right: auto;
 }
 
-.prose-ai p {
+.prose-ai p,
+.prose-ai .prose-body {
   margin-top: 1rem;
   margin-bottom: 1rem;
   color: var(--color-ink-muted);
@@ -529,7 +530,8 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 640px) {
-  .prose-ai p {
+  .prose-ai p,
+  .prose-ai .prose-body {
     font-size: 1rem;
     line-height: 1.78;
   }
@@ -635,6 +637,11 @@ html.cursor-none textarea { cursor: text; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The opacity-only client variant leaves the server's initial Y offset in place. */
+  .prerender-reveal {
+    transform: none !important;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;

@@ -1,110 +1,159 @@
-export const writingItems = [
+// The public slug is the stable article ID. Keep partial dates at their recorded precision.
+const articles = [
+  {
+    slug: 'regimpact-ingestion-outbox',
+    title: 'What a FastAPI Upload Promises After HTTP 202',
+    description: 'RegImpact AI records ingestion work in PostgreSQL before handing it to Redis and Dramatiq. Follow a failed handoff and see where a worker lease helps.',
+    projects: ['regimpact-ai'],
+    tags: ['Python', 'Backend reliability', 'FastAPI']
+  },
+  {
+    slug: 'product-finder-agent-constraints',
+    title: 'Who Can Raise the Budget in an AI Product Search?',
+    description: 'One ADK agent interprets a request. Python checks the filters, and the shopper decides whether to accept a higher price in a fixed catalogue.',
+    projects: ['product-finder-ai-agent'],
+    tags: ['Agent design', 'Tool use', 'Python']
+  },
   {
     slug: 'regimpact-secure-ai-companion',
-    title: 'Before Building the Agent: Designing a Secure Read-Only AI Companion',
-    description: 'How I audited RegImpact AI, designed delegated Entra identity, external identity mapping, client grants, citation integrity, rate limits, and a fail-closed API boundary before creating the agent runtime.',
-    meta: 'Published November 2026 · 14 min read',
-    datePublished: '2026-11-16',
-    dateModified: '2026-11-16',
+    title: 'Before Building the Agent: Securing Read-Only Access',
+    description: 'RegImpact checks client grants and citations. Companion validates tokens locally. Delegated access across services and automated investigations remain proposed.',
+    projects: ['regimpact-ai'],
     tags: ['Agentic AI', 'AI Security', 'System Design'],
-    route: '/writing/regimpact-secure-ai-companion'
+    datePublished: '2026-11-16',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'regimpact-human-ai-evaluation',
-    title: 'When AI Labels Aren’t Ground Truth: Building a Governed Human-Evaluation Pipeline',
-    description: 'How RegImpact AI moved from dual-model silver labels to a blinded, held-out human evaluation with reproducible evidence, explicit promotion boundaries, and a multi-human adjudication path.',
-    meta: 'Published November 2026 · 13 min read',
-    datePublished: '2026-11-15',
-    dateModified: '2026-11-15',
+    title: 'When AI Labels Aren’t Ground Truth',
+    description: 'Two labelers, one blinded human reference and a held-out set of clauses. What the completed RegImpact evaluation measures while independent adjudication is pending.',
+    projects: ['regimpact-ai'],
     tags: ['AI Evaluation', 'Human in the Loop', 'Responsible AI'],
-    route: '/writing/regimpact-human-ai-evaluation'
+    datePublished: '2026-11-15',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'regimpact-azure-deployment',
-    title: 'Seven Hours to Green: What Deploying RegImpact AI to Azure Taught Me',
-    description: 'A real deployment postmortem covering OIDC federation, two-phase Bicep provisioning, immutable images, pgvector migrations, Azure control-plane failures, and verifiable release evidence.',
-    meta: 'Published September 2026 · 12 min read',
+    title: 'Debugging a RegImpact AI Release on Azure',
+    description: 'A historical Azure staging release exposed two separate pgvector failures. Follow the fixes from GitHub Actions identity to migration and workload promotion.',
+    projects: ['regimpact-ai'],
     tags: ['Azure', 'MLOps', 'CI/CD'],
-    route: '/writing/regimpact-azure-deployment'
+    publicationMonth: 'September 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'policygpt-cost-10000-queries',
-    title: 'What It Would Cost to Run PolicyGPT for 10,000 Queries',
-    description: 'A transparent cost model for running an evidence-gated RAG system across local infrastructure, hosted deployment, retrieval, generation, logging, and operational safeguards.',
-    meta: 'Published August 2026 · 10 min read',
+    title: 'What Would 10,000 PolicyGPT Questions Cost?',
+    description: 'Model the cost of local retrieval, optional generation and retries with explicit assumptions. See which inputs change the estimate most.',
+    projects: ['policygpt'],
     tags: ['RAG', 'AI Cost', 'System Design'],
-    route: '/writing/policygpt-cost-10000-queries'
+    publicationMonth: 'August 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'lightgbm-vs-xgboost',
-    title: 'Building TriageAI’s ESI 3/4/5 Model: Why LightGBM Won',
-    description: 'The complete modelling story: leakage-safe training, 273 runtime features, candidate comparison, safety-sensitive thresholding, calibration, and the final FastAPI registry.',
-    meta: 'Published July 2026 · 12 min read',
+    title: 'Where TriageAI’s LightGBM Scores Can Mislead',
+    description: 'In a SAIT team capstone, the notebook and API can choose different classes from identical scores. See where escalation and clinician review enter the demo.',
+    projects: ['triageai'],
     tags: ['Model Selection', 'Healthcare AI', 'ML Engineering'],
-    route: '/writing/lightgbm-vs-xgboost'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'clinical-nlp-safety-layer',
-    title: 'Designing a Review-First Clinical NLP Safety Layer',
-    description: 'How TriageAI converts clinician notes into editable fields, evidence snippets, safety cues, and missing-data warnings without auto-running prediction.',
-    meta: 'Published July 2026 · 9 min read',
+    title: 'From Clinical Text to a Reviewable Intake Form',
+    description: 'A synthetic TriageAI example shows how the SAIT team separates editable extraction, missing fields and safety cues from an explicit prediction request.',
+    projects: ['triageai'],
     tags: ['Clinical NLP', 'Healthcare AI', 'Human in the Loop'],
-    route: '/writing/clinical-nlp-safety-layer'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'rag-evaluation-beyond-demo',
-    title: 'How I Evaluate a RAG System Beyond Demo Questions',
-    description: 'How PolicyGPT uses supported and unsupported cases, diagnostic artifacts, provider-failure testing, and careful benchmark interpretation.',
-    meta: 'Published July 2026 · 9 min read',
+    title: 'How to Read a RAG Evaluation Failure',
+    description: 'PolicyGPT found the expected page and still missed a keyword. Separate page retrieval, refusal and generation in a local fictional-handbook evaluation.',
+    projects: ['policygpt'],
     tags: ['RAG Evaluation', 'GenAI', 'System Reliability'],
-    route: '/writing/rag-evaluation-beyond-demo'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'model-registry-to-fastapi',
-    title: 'From Notebook to FastAPI: Building a Reproducible Model Registry',
-    description: 'Why a model file is not enough: feature order, preprocessing, labels, thresholds, metrics, manifests, readiness, and source-of-truth separation.',
-    meta: 'Published July 2026 · 8 min read',
+    title: 'What FastAPI Needs Alongside a LightGBM Model',
+    description: 'Inside TriageAI’s registry, feature order, thresholds and label mapping determine how a saved model becomes a prediction. Loading the files proves only part of the contract.',
+    projects: ['triageai'],
     tags: ['ML Engineering', 'Model Registry', 'FastAPI'],
-    route: '/writing/model-registry-to-fastapi'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'resume-intelligence-multi-signal',
-    title: 'Why ResumeIQ Uses Multiple Signals Instead of One ATS Score',
-    description: 'A product and responsible-AI explanation of parsing, classification, keyword and semantic matching, skill gaps, writing quality, privacy, and human review.',
-    meta: 'Published July 2026 · 8 min read · About ResumeIQ v0.9 (archived)',
+    title: 'How ResumeIQ Checks a Rewrite Against the Original',
+    description: 'From an archived classifier to a fit map with cited evidence. See how optional drafting and deterministic claim checks can still reject honest wording.',
+    projects: ['resumeiq'],
     tags: ['NLP', 'Responsible AI', 'Product Design'],
-    route: '/writing/resume-intelligence-multi-signal'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'evidence-gated-rag',
-    title: 'Building an Evidence Gate: How to Stop a RAG System from Hallucinating',
-    description: 'How PolicyGPT moved from thresholded retrieval to calibrated answerability, provider-resilient fallback, and a repeatable evaluation workflow.',
-    meta: 'Published July 2026 · 5 min read',
+    title: 'When PolicyGPT Should Refuse an Answer',
+    description: 'Trace a handbook question through page retrieval, evidence checks and optional generation. A provider outage and a missing policy need different responses.',
+    projects: ['policygpt'],
     tags: ['RAG', 'GenAI', 'System Design'],
-    route: '/writing/evidence-gated-rag'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'explainable-ai-in-practice',
-    title: "What 'Explainable AI' Actually Means in Practice",
-    description: 'Explainability solves a different problem in each project: clinical review evidence, transparent resume signals, or source-backed RAG answers and safe refusal.',
-    meta: 'Published July 2026 · 5 min read',
+    title: 'What Can a Reviewer Actually Check?',
+    description: 'Compare a source snippet, a model suggestion and a policy citation across TriageAI, ResumeIQ and PolicyGPT. Each supports a different kind of review.',
+    projects: ['triageai', 'resumeiq', 'policygpt'],
     tags: ['Explainable AI', 'System Design', 'Synthesis'],
-    route: '/writing/explainable-ai-in-practice'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'model-evaluation',
-    title: 'Evaluating Applied ML Systems Beyond Accuracy',
-    description: 'A risk-aligned evaluation framework covering leakage-safe splits, class-level metrics, calibration, uncertainty, subgroup behaviour, operational tests, and release gates.',
-    meta: 'Published July 2026 · Updated August 2026 · 9 min read',
+    title: 'Evaluating an ML Model Beyond Accuracy',
+    description: 'Use TriageAI’s offline errors to design class-level checks, test calibration and separate model performance from the effect of safety rules.',
+    projects: ['triageai'],
     tags: ['ML Evaluation', 'Responsible AI', 'Release Gates'],
-    route: '/writing/model-evaluation'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
   },
   {
     slug: 'data-drift',
-    title: 'Designing Drift Monitoring for Production ML Systems',
-    description: 'A practical monitoring design for detecting input, prediction, concept, and workflow drift without treating every distribution change as a retraining trigger.',
-    meta: 'Published July 2026 · Updated August 2026 · 8 min read',
+    title: 'What Changed Before the Model Drifted?',
+    description: 'A monitoring proposal for extraction, retrieval and ML workflows. Check the input contract and reviewer behaviour before deciding whether to retrain.',
+    projects: ['triageai', 'policygpt', 'resumeiq'],
     tags: ['MLOps', 'Monitoring', 'Data Drift'],
-    route: '/writing/data-drift'
+    publicationMonth: 'July 2026',
+    dateModified: '2026-12-29'
+  }
+];
+
+export const writingItems = articles.map(item => {
+  const published = item.datePublished ?? item.publicationMonth;
+  const modified = item.dateModified ? ' · Revised ' + item.dateModified : '';
+  return {
+    ...item,
+    route: '/writing/' + item.slug,
+    meta: published ? 'Published ' + published + modified : 'Engineering note'
+  };
+});
+
+export const fieldNotes = [
+  {
+    slug: 'evidence-gated-rag',
+    summary: 'I separated missing evidence from provider failure so a reader can still inspect the source when generation is unavailable.'
+  },
+  {
+    slug: 'lightgbm-vs-xgboost',
+    summary: 'I integrated LightGBM in our SAIT capstone. One example shows why the offline evaluation cannot establish how the API behaves.'
+  },
+  {
+    slug: 'regimpact-azure-deployment',
+    summary: 'How I separated a database migration failure from an Azure configuration conflict during the September 2026 staging release.'
   }
 ];

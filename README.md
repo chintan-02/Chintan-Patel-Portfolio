@@ -1,4 +1,4 @@
-# Chintan Patel — Applied AI/ML Engineering Portfolio
+# Chintan Patel — Applied AI Engineer · Software Developer
 
 <div align="center">
 
@@ -6,10 +6,9 @@
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![MDX](https://img.shields.io/badge/Content-MDX-1B1F24?style=flat-square&logo=mdx&logoColor=white)
-![Three.js](https://img.shields.io/badge/3D-React_Three_Fiber-000000?style=flat-square&logo=threedotjs&logoColor=white)
 ![Netlify](https://img.shields.io/badge/Deployment-Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)
 
-**A recruiter-focused portfolio for applied AI/ML engineering, data science, NLP, RAG, and responsible AI product work.**
+**Software and applied AI projects, with implementation details, evaluation results and limitations.**
 
 [Live Portfolio](https://chintanpatel.dev/) ·
 [GitHub Profile](https://github.com/chintan-02) ·
@@ -35,7 +34,7 @@ The site is designed to show more than project titles or screenshots. It connect
 - current limitations
 - next engineering steps
 
-The portfolio combines a modern React interface with structured project data, MDX case studies, technical writing, interactive 3D visuals, responsive themes, and Netlify deployment.
+The portfolio combines a modern React interface with structured project data, MDX case studies, technical writing, interactive architecture diagrams, responsive themes, and Netlify deployment.
 
 ---
 
@@ -51,14 +50,7 @@ The site is built to help technical recruiters, hiring managers, engineers, and 
 - which capabilities are completed, experimental, or planned
 - how I communicate technical work clearly
 
-The portfolio targets opportunities in:
-
-- Applied AI/ML Engineering
-- Machine Learning Engineering
-- Data Science
-- NLP and RAG Engineering
-- MLOps
-- AI-focused Software Development
+I’m looking for Applied AI Engineer, Python Backend Developer, Full-Stack AI Engineer and Software Developer roles across Canada. I’m also interested in machine learning, generative AI and agentic AI engineering.
 
 ---
 
@@ -70,43 +62,39 @@ The portfolio targets opportunities in:
 | GitHub | [github.com/chintan-02](https://github.com/chintan-02) |
 | LinkedIn | [linkedin.com/in/chintan-patel-ai](https://www.linkedin.com/in/chintan-patel-ai/) |
 
-The site is deployed through Netlify as a client-side React application.
+The site is deployed through Netlify with prerendered React pages and client navigation.
 
 ---
 
 ## Portfolio operations
 
-- Production deployment uses Netlify, with private Netlify Web Analytics based
-  on aggregate CDN request logs; no client-side analytics library is added.
-- Production builds generate targeted static HTML entry files for the three
-  flagship case-study routes so their metadata is visible before React runs.
-- Netlify supplies production security headers and a report-only CSP while
+- Netlify Web Analytics can use aggregate CDN logs if enabled. No client-side analytics library is added.
+- Production builds prerender the React pages so readers and crawlers can
+  access content and metadata before React runs.
+- The local Netlify configuration defines security headers and a report-only CSP while
   browser compatibility is validated before enforcement.
 - `/privacy` explains analytics, external links, email, and public downloads.
 - A keyboard skip link targets the main page content, and a root error boundary
   provides safe reload and homepage recovery actions.
 - GitHub Actions runs install, lint, build, and whitespace checks. Dependabot
   checks npm and GitHub Actions dependencies weekly without automatic merging.
-- Run the complete local validation with `npm run check`.
+- Run the local checks with the pinned Python environment shown below.
 
-### Crawler-visible case-study metadata
+### Crawler-visible metadata
 
-After Vite creates `dist/index.html`, the production build copies its exact
-application shell and replaces only crawler metadata for:
+The production build generates six intermediate Vite shells for Engineering
+and the five case studies. `npm run validate:meta:shell` checks them before
+prerendering replaces their bodies. The build then runs `npm run validate:meta`
+against the final React pages, sitemap and independent static profile.
+React updates metadata separately during browser navigation.
 
-- `dist/case-studies/triageai/index.html`
-- `dist/case-studies/policygpt-enterprise/index.html`
-- `dist/case-studies/resumeiq/index.html`
-
-This is targeted static HTML generation for crawler-visible metadata. It is not
-server-side rendering or whole-site prerendering. React's route metadata remains
-active for client-side navigation.
-
-Build and validate locally:
+To run lint, the production build and the metadata regression tests locally,
+install the Node dependencies first, then use the pinned Python environment.
 
 ```bash
-npm run build
+uv run --isolated --python 3.12 --with-requirements requirements.txt npm run check
 npm run validate:meta
+npm run test:meta
 ```
 
 After deployment, inspect the metadata returned without browser JavaScript:
@@ -124,13 +112,15 @@ confirm the route-specific title, description, image, and final canonical URL.
 
 ---
 
-## Flagship Projects
+## Project examples
+
+The [Work catalog](https://chintanpatel.dev/projects) links to five published studies. Use the case-study walkthroughs when a hosted interface or backend is unavailable. The examples below describe recorded evidence. Current hosted workflows require separate verification.
 
 ### TriageAI / SympDirect
 
 **ESI Clinical Intake & Care Routing Assistant**
 
-A healthcare AI clinical decision-support workflow for structured intake and ESI care routing.
+An educational SAIT team capstone using synthetic intake. I integrated LightGBM. The workflow has no clinical validation.
 
 The project combines:
 
@@ -147,9 +137,9 @@ The project combines:
 - prediction latency tracking
 - backend-generated PDF summaries with reviewed NLP evidence
 
-Cloud delivery: Netlify frontend, Cloud Run API, Neon PostgreSQL/Alembic, owner-scoped sessions, private GCS reports, hourly cleanup and verified operational email alerts.
+Historical cloud configuration includes Netlify frontend, Cloud Run API, Neon PostgreSQL/Alembic, owner-scoped sessions, private GCS reports, hourly cleanup and verified operational email alerts.
 
-Verified model evidence:
+Offline registry results
 
 | Metric | Value |
 |---|---:|
@@ -160,9 +150,9 @@ Verified model evidence:
 | Unsafe ESI 3→5 downgrade rate | **0.68%** |
 | Model features | **273** |
 
-> TriageAI is positioned as clinical decision support, not diagnosis or autonomous medical decision-making.
+> The registry records 215 ESI 3-to-5 errors among 31,591 ESI 3 rows. The earlier card records 225. The notebook and API differ below the ESI 5 threshold. Runtime equivalence remains unverified. Use synthetic examples only.
 
-[Live Demo](https://triageai-chintan-staging.netlify.app/) · [Case Study](https://chintanpatel.dev/case-studies/triageai) ·
+[Hosted interface, backend unverified](https://triageai-chintan-staging.netlify.app/) · [Case Study](https://chintanpatel.dev/case-studies/triageai) ·
 [Repository](https://github.com/chintan-02/triageai-esi-care-routing)
 
 ---
@@ -225,7 +215,7 @@ Matcher v3 scored 0.77 macro-F1 on 34 synthetic held-out cases. Claim checker v3
 and wrongly blocked 3/20 honest drafts on its holdout. Labels are AI-drafted and the sets are small.
 
 [Case Study](https://chintanpatel.dev/case-studies/resumeiq) ·
-[Live Demo](https://resumeiq-chintan.vercel.app/demo) ·
+[Hosted interface, backend unverified](https://resumeiq-chintan.vercel.app/demo) ·
 [Repository](https://github.com/chintan-02/resumeiq)
 
 ---
@@ -234,11 +224,7 @@ and wrongly blocked 3/20 honest drafts on its holdout. Labels are AI-drafted and
 
 Project case studies are authored in MDX and rendered through reusable React components.
 
-Current case studies:
-
-- TriageAI
-- PolicyGPT Enterprise
-- ResumeIQ
+Published studies cover RegImpact AI, TriageAI, PolicyGPT Enterprise, ResumeIQ and Product Finder AI Agent. Each has an on-page walkthrough.
 
 Each case study can present:
 
@@ -274,11 +260,11 @@ The portfolio includes an MDX-based technical writing section tied directly to p
 
 Current topics include:
 
-- LightGBM versus XGBoost
-- evidence-gated RAG
-- explainable AI in practice
-- model evaluation beyond accuracy
-- data drift and production monitoring
+- FastAPI uploads, transactional outboxes and worker recovery
+- single-agent tool constraints and user consent
+- evidence-gated RAG and provider failure
+- LightGBM selection, class-level errors and human review
+- historical Azure staging and proposed drift monitoring
 
 The writing section is intended to demonstrate:
 
@@ -300,7 +286,6 @@ The writing section is intended to demonstrate:
 | Routing | React Router DOM 7 | Client-side route handling |
 | Content | MDX | Case studies and technical articles |
 | Animation | Framer Motion | Page and scroll transitions |
-| 3D rendering | React Three Fiber and Three.js | Interactive point-cloud background |
 | Smooth scrolling | Lenis | Controlled page scrolling |
 | Icons | Lucide React | Consistent icon system |
 | Hosting | Netlify | Static deployment and SPA routing |
@@ -314,23 +299,24 @@ The writing section is intended to demonstrate:
 Browser
   │
   ▼
-React SPA
+Prerendered HTML and React navigation
   │
   ├── Global Page Shell
   │     ├── Navbar
   │     ├── Footer
   │     ├── Social Links
   │     ├── Smooth Scrolling
-  │     ├── Theme Provider
-  │     └── Optional 3D Scene
+  │     └── Theme Provider
   │
   ├── Route Pages
   │     ├── Home
   │     ├── Projects
+  │     ├── Engineering
   │     ├── Case Studies
   │     ├── Writing
   │     ├── About
   │     ├── Contact
+  │     ├── Privacy
   │     └── Not Found
   │
   ├── Structured Data
@@ -357,7 +343,7 @@ Rendered portfolio content
 ```
 
 ```text
-src/content/*.mdx
+src/content/{case-studies,writing}/*.mdx
       ↓
 Vite MDX loader
       ↓
@@ -374,7 +360,11 @@ Rendered long-form content
 |---|---|
 | `/` | Main portfolio landing page |
 | `/projects` | Flagship project overview |
-| `/case-studies` | Case-study index |
+| `/engineering` | Implementation and operational evidence |
+| `/case-studies` | Legacy redirect to Work |
+| `/case-studies/regimpact-ai` | RegImpact AI case study |
+| `/case-studies/product-finder-ai-agent` | Product Finder case study |
+| `/profile/` | Independent static profile |
 | `/case-studies/triageai` | TriageAI case study |
 | `/case-studies/policygpt-enterprise` | PolicyGPT Enterprise case study |
 | `/case-studies/resumeiq` | ResumeIQ case study |
@@ -389,28 +379,7 @@ Rendered long-form content
 
 ## Design System
 
-The site uses a custom visual system called **Observatory**.
-
-### Dark theme
-
-The default theme uses:
-
-- deep-space background surfaces
-- warm amber accents
-- violet depth highlights
-- cinematic display typography
-- transparent layered panels
-- restrained motion
-- technical mono labels
-
-### Light theme
-
-The optional light theme remaps the same design tokens to:
-
-- warm cream backgrounds
-- charcoal text
-- bronze accents
-- deeper plum highlights
+The approved hybrid layout pairs a cinematic hero with editorial project evidence. Shared palette tokens live in `src/styles/portfolio.css`. The dark theme uses charcoal surfaces and warm copper accents. The light theme uses a white background, neutral surfaces, charcoal text and darker copper actions.
 
 Theme state is stored in the browser and applied before the first React paint to reduce incorrect-theme flashing.
 
@@ -439,47 +408,11 @@ The interface uses shared components for:
 
 ---
 
-## Interactive 3D Background
-
-The portfolio includes a code-generated point-cloud scene built with React Three Fiber and Three.js.
-
-The scene:
-
-- uses multiple Gaussian point clusters
-- responds subtly to scroll position
-- supports pointer parallax
-- uses theme-specific particle palettes
-- changes blending behavior between dark and light themes
-- is lazy-loaded as a separate bundle
-- uses fewer particles on mobile and touch devices
-- falls back to a static visual when WebGL is unavailable
-- respects reduced-motion preferences
-
-```text
-Scene Gate
-  ├── WebGL available and motion allowed
-  │      ↓
-  │   Lazy-load React Three Fiber canvas
-  │      ↓
-  │   Render interactive point cloud
-  │
-  └── WebGL unavailable or reduced motion requested
-         ↓
-      Render static CSS fallback
-```
-
-The 3D scene is decorative. It is kept behind readable content and is not required for navigation or understanding the site.
-
----
-
 ## Theme and Motion Accessibility
 
 The site includes several accessibility-oriented behaviors:
 
 - `prefers-reduced-motion` support
-- static fallback when animated 3D should not run
-- motion-aware custom cursor behavior
-- cursor disabled for touch or coarse-pointer devices
 - keyboard-accessible links and buttons
 - semantic page structure
 - high-contrast dark and light themes
@@ -497,8 +430,6 @@ Accessibility is treated as an ongoing engineering responsibility rather than a 
 The portfolio uses several strategies to reduce unnecessary runtime work:
 
 - route-oriented component structure
-- lazy loading for the Three.js scene
-- static fallback for unsupported WebGL environments
 - reduced particle count on mobile devices
 - MDX content compiled at build time
 - static data modules for portfolio content
@@ -532,12 +463,18 @@ Chintan-Patel-Portfolio/
 │   │
 │   ├── content/
 │   │   ├── case-studies/
+│   │   │   ├── regimpact.mdx
+│   │   │   ├── product-finder.mdx
 │   │   │   ├── triageai.mdx
 │   │   │   ├── policygpt.mdx
 │   │   │   └── resumeiq.mdx
 │   │   └── writing/
 │   │
 │   ├── data/
+│   │   ├── projectEvidence.js
+│   │   ├── portfolioMap.js
+│   │   ├── roleEvidence.js
+│   │   ├── routeMetadata.js
 │   │   ├── projects.js
 │   │   ├── writing.js
 │   │   ├── skills.js
@@ -572,8 +509,9 @@ Chintan-Patel-Portfolio/
 
 ### Requirements
 
-- Node.js 18 or newer
+- Node.js 24
 - npm
+- uv for running the build with Python 3.12 and the Pillow pin in `requirements.txt`
 
 ### Clone the repository
 
@@ -585,7 +523,7 @@ cd Chintan-Patel-Portfolio
 ### Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Start the development server
@@ -609,8 +547,13 @@ npm run lint
 ### Create a production build
 
 ```bash
-npm run build
+uv run --isolated --python 3.12 --with-requirements requirements.txt npm run build
 ```
+
+The renderer logs its Python executable and Python and Pillow versions.
+It writes both social JPEGs into `dist/` after Vite copies public files.
+The source artwork stays in `public/`. The existing fallback font is used
+when the requested DejaVu fonts are unavailable, so lettering may vary by host.
 
 ### Preview the production build
 
@@ -642,97 +585,31 @@ This file contains:
 - resume path
 - availability statement
 
-### Update projects
+### Update projects and case studies
 
-Edit:
-
-```text
-src/data/projects.js
-```
-
-Project data controls:
-
-- title and category
-- status
-- description
-- technology stack
-- feature list
-- metric cards
-- pipeline steps
-- repository link
-- demo link
-- case-study route
-
-### Add a case study
-
-1. Create an MDX file:
-
-```text
-src/content/case-studies/your-project.mdx
-```
-
-2. Register the file in the case-study route map.
-
-3. Add the matching `caseStudyUrl` to `src/data/projects.js`.
+1. Choose a stable lowercase slug. Add a planned or foundation record to `roadmap` in `src/data/portfolioMap.js`, with one matching `areas` entry and a `details` record for the problem, decision and limit. A foundation needs evidence. Change maturity only when the implementation supports it.
+2. To publish, move the record into `projects` in `src/data/projects.js`, retain its map key and supply `maturity: 'study'`, `study` (MDX filename stem), `caseStudyUrl`, contribution, HTTPS source, scope, stack, unique SEO fields and a dimensioned social image. Use `featured` and a unique `featuredOrder` for Work. The three homepage selections use independent `homepage.order` values and reviewed visuals. Keep existing URLs including the PolicyGPT alias.
+3. Add `src/content/case-studies/<study>.mdx`. The client and SSR entries discover the module automatically. Reuse the hero, grouped stack and workflow components. Register a connected diagram in `src/components/ui/architectureMaps.js` when supported. Set `walkthroughId` to an existing heading, link it from the hero and include a `WalkthroughCheck` backed by a pinned test. Keep the written fallback. Only show an optional interface when `previewUrl` exists. Removing that URL should also remove the invitation.
+4. Update shared results in `src/data/projectEvidence.js` with the source revision, dataset, denominator and limitations. Check Work, the Map, roles, articles and study together. Update relevant reviewed inventory expectations in `scripts/validate-content.test.mjs` without dropping regression coverage. Follow the sitemap and verification steps below for every new route.
 
 ### Add a technical article
 
-1. Create an MDX file:
-
-```text
-src/content/writing/your-article.mdx
-```
-
-2. Add its metadata to `src/data/writing.js`.
-
-3. Register it in the article route map.
+1. Keep private drafts outside the public content tree. For a public article, create `src/content/writing/your-article.mdx`. Start with the body. The reader supplies the hero and generates contents links from unique, plain-text H2 headings.
+2. In `src/data/writing.js`, use the filename stem as the stable slug. Supply a unique title and description, tags and published project slugs in `projects`. Use evidenced publication and revision dates only. The route, archive, metadata and prerender list derive from the record.
+3. Link to primary evidence and reuse metrics from `src/data/projectEvidence.js`. Check the limitations and attribution in the article and its summary. Curate exactly three `fieldNotes` independently of archive order.
+4. Build with `uv run --isolated --python 3.12 --with-requirements requirements.txt npm run check`. For a new URL, inspect the generated `dist/sitemap.xml` when the final check flags the stale mirror. Update `public/sitemap.xml` to match the reviewed output, rerun the check and run `npm run test:meta`. Verify direct entry, section links and Back in the production preview.
 
 ### Update the resume
 
-Replace:
-
-```text
-public/Chintan_Patel_Resume.pdf
-```
-
-The site’s resume buttons reference this file.
+Obtain approval for the document, public contact details and metadata before replacing `public/Chintan_Patel_Resume.pdf`. Reconcile the profile, career records and link destinations. Check direct access and downloaded bytes.
 
 ---
 
 ## Deployment
 
-The portfolio is deployed on Netlify.
+Netlify configuration builds with `npm run build` and publishes `dist/`. Confirm Node 24, Python 3.12, the pinned Pillow version and the actual production branch before authorizing a push. Automatic publishing can make a push a release action. GitHub Actions validates pull requests and pushes to `main`. It is a separate workflow.
 
-The repository includes SPA redirect configuration so React Router can handle direct visits to nested routes.
-
-```toml
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-```
-
-### Netlify workflow
-
-```text
-Push to main
-   ↓
-Netlify build
-   ↓
-npm run build
-   ↓
-Publish dist/
-   ↓
-Live portfolio updated
-```
-
-For another static host:
-
-```bash
-npm run build
-```
-
-Upload the generated `dist/` directory according to the hosting provider’s static-site instructions.
+Each registered React URL has a prerendered document. `public/_redirects` preserves the two legacy case-study URLs. Keep the independent profile and static error document. Verify a real HTTP 404 for unknown URLs on the target host. Check HTTPS, security headers, social cards and the previous known-good deploy before publication.
 
 ---
 
@@ -745,14 +622,6 @@ Project, skill, education, and experience content is stored in centralized data 
 ### MDX for long-form technical work
 
 Case studies and writing articles use MDX because they need both readable content and reusable interactive React components.
-
-### Decorative 3D kept separate from core navigation
-
-The WebGL scene is lazy-loaded and has a static fallback. The portfolio remains usable without Three.js, animation, or WebGL.
-
-### One theme system for CSS and 3D
-
-A shared theme state keeps the React interface and Three.js visuals synchronized when users switch between dark and light modes.
 
 ### Evidence-focused project communication
 
@@ -774,11 +643,10 @@ This avoids presenting prototypes as production systems or future features as co
 
 - the portfolio is a client-side application without a content-management backend
 - project content must be updated manually in data and MDX files
-- the 3D scene increases optional JavaScript bundle size
 - accessibility testing is ongoing and is not presented as formal certification
 - there is no automated visual-regression suite yet
 - there is no end-to-end browser test suite yet
-- analytics and privacy controls depend on future implementation choices
+- hosted analytics and headers require separate verification
 - live project availability may depend on third-party hosting status
 - project details must be kept synchronized with their source repositories
 
@@ -820,7 +688,9 @@ The portfolio itself is a deployed frontend application and project communicatio
 
 **Chintan Patel**
 
-Applied AI/ML Engineer based in Calgary, Alberta, Canada.
+Applied AI Engineer · Software Developer
+
+Based in Edmonton, Alberta, Canada.
 
 - [Portfolio](https://chintanpatel.dev/)
 - [LinkedIn](https://www.linkedin.com/in/chintan-patel-ai/)
